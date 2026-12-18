@@ -1,12 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { drawArtwork, galleryFixture } from "../templates/gallery";
 import { orderedItems, settingsSchema, type Exhibition } from "../domain/exhibition";
 import { localExhibitions } from "../services/exhibition-repository";
 import { focusItem, inspectItem, type Inspection } from "../interactions/inspection";
 import { AudioController } from "../interactions/audio-controller";
+import { SceneBoundary } from "./scene-boundary";
 import { navigate } from "../scene/navigation";
 
 const Scene = dynamic(() => import("../scene/gallery-scene"), { ssr: false, loading: () => <p className="p-5">Loading gallery…</p> });
@@ -16,14 +18,6 @@ function subscribeMotion(update: () => void) {
   const media = window.matchMedia(motionQuery);
   media.addEventListener("change", update);
   return () => media.removeEventListener("change", update);
-}
-
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() {
-    return this.state.failed ? <p className="p-5">3D is unavailable. Use the artwork list below.</p> : this.props.children;
-  }
 }
 
 export default function Gallery() {
@@ -93,6 +87,7 @@ export default function Gallery() {
       <header className="mx-auto mb-5 max-w-7xl">
         <h1 className="font-serif text-4xl tracking-tight md:text-5xl">Exhibit</h1>
         <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
+        <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
       </header>
       <div className="mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[1fr_17rem]">
         <section aria-label="Gallery" className="min-w-0">

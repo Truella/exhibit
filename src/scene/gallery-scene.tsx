@@ -1,26 +1,10 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { CanvasTexture, SRGBColorSpace, Vector3 } from "three";
+import { CanvasTexture, SRGBColorSpace } from "three";
 import { drawArtwork } from "../templates/gallery";
-import { presets, templates, type Exhibition, type Frame, type Pose, type Vec3 } from "../domain/exhibition";
-import { cameraPose, cameraStep } from "./navigation";
-
-function Camera({ pose, reduced }: { pose: Pose; reduced: boolean }) {
-  const eye = useMemo(() => new Vector3(), []);
-  const target = useMemo(() => new Vector3(0, 1.8, -3.8), []);
-  const aim = useMemo(() => new Vector3(), []);
-  useFrame(({ camera }, delta) => {
-    eye.set(...pose.eye);
-    aim.set(...pose.aim);
-    const step = cameraStep(delta, reduced);
-    camera.position.lerp(eye, step);
-    target.lerp(aim, step);
-    camera.lookAt(target);
-  });
-  return null;
-}
+import { presets, templates, type Exhibition, type Frame, type Vec3 } from "../domain/exhibition";
+import { SceneStage } from "./scene-stage";
 
 function Painting({ frame, position, finish, select }: { frame: Frame; position: Vec3; finish: keyof typeof presets.finish; select: () => void }) {
   const texture = useMemo(() => {
@@ -56,9 +40,7 @@ export default function GalleryScene({ config, stop, angle, reduced, select }: {
   const template = templates[config.templateId];
   const tint = presets.warmth[settings.warmth];
   return (
-    <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 2.15, 6.2], fov: 56, near: 0.1, far: 35 }}
-      fallback={<p className="p-5">3D is unavailable. Use the artwork list below.</p>}>
-      <Camera pose={cameraPose(config, stop, angle)} reduced={reduced} />
+    <SceneStage config={config} stop={stop} angle={angle} reduced={reduced}>
       <color attach="background" args={["#b6a898"]} />
       <ambientLight intensity={0.7} />
       <hemisphereLight args={["#fff0df", "#8d7865", 1.05]} />
@@ -112,6 +94,6 @@ export default function GalleryScene({ config, stop, angle, reduced, select }: {
         <boxGeometry args={[0.12, 0.46, 0.44]} />
         <meshStandardMaterial color="#312923" />
       </mesh>)}
-    </Canvas>
+    </SceneStage>
   );
 }

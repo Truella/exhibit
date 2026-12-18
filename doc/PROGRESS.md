@@ -55,3 +55,9 @@ Owner approved continuing after merging PR #2. Started from main at 2baeebf. The
 No assets acquired or AWS work in this phase. Later asset interactions and tabletop rendering remain Phase 3 work.
 
 Verification passed on the production build. ESLint, strict TypeScript, seven unit tests, and four Chromium tests across desktop and Pixel 7 emulation passed. The browser checks covered appearance reload, gallery navigation, inspection, focus return, list view, and a saved config with altered slot assignments and stop order. The slot-to-pose mapping was checked directly in the unit suite. Phase 2 is ready for owner review.
+
+## Phase 3A | Listening Room ready for owner review
+
+Started from merged main at 53d7899. Added /listening-room, two original playable records, sleeve reveal, a 3D turntable tied to actual playback, mute, guided views, list view and readable track notes. The gallery and Listening Room share the stage, camera animator and fallback boundary. Recorded the original geometry, graphics and synthesized tracks in the asset ledger. No AWS work or external media.
+
+Lint, strict type checking, production build, seven unit tests and eight Chromium E2E tests passed. Desktop and Pixel 7 emulation verified record selection, actual playback, mute, switching records, route exit, rejected playback, and no horizontal overflow. Inspected desktop and mobile screenshots. Physical-device layout and speaker output remain untested. Next task is owner review before building Letterbox.
