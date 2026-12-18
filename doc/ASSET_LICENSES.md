@@ -56,3 +56,7 @@ Acquired and inspected 2026-12-18 UTC. Paths under public/assets/memory/ with un
 Original procedural faceted gallery walls, floor inlays, lighting tracks, trim and shared plaque geometry in src/scene. MIT under the repository license. Reuses existing generated paintings and approved fixture content. No new external files or dependencies.
 
 The review images in doc/phase-3 are Playwright screenshots of the application. Memory Room screenshots include the same Library of Congress photographs documented above. No additional third-party artwork was acquired.
+
+## Phase 4 | Template picker images
+
+The four WebP thumbnails under public/studio are resized captures from doc/phase-3. They reuse the original geometry and bundled artwork, including the previously credited Library of Congress photographs. No new third-party assets were acquired.

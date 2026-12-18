@@ -97,6 +97,7 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
       <header className="mx-auto mb-5 max-w-7xl">
         <h1 className="font-serif text-4xl tracking-tight md:text-5xl">Exhibit</h1>
         <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
+        <Link href="/studio" className="mr-4 inline-block text-sm underline underline-offset-4">Creator Studio</Link>
         <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
         <Link href="/letterbox" className="ml-4 inline-block text-sm underline underline-offset-4">Letterbox</Link>
         <Link href="/memory-room" className="ml-4 inline-block text-sm underline underline-offset-4">Memory Room</Link>
