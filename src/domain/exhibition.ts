@@ -8,7 +8,7 @@ export const assetSchemas = {
   frame: z.strictObject({ type: z.literal("frame"), story: text, palette: z.tuple([color, color, color, color]), composition: z.enum(["harbor", "ochre", "garden"]) }),
   record: z.strictObject({ type: z.literal("record"), cover: media, audio: media.optional(), story: text.optional() }),
   turntable: z.strictObject({ type: z.literal("turntable"), recordIds: z.array(id).max(12) }),
-  envelope: z.strictObject({ type: z.literal("envelope"), body: text }),
+  envelope: z.strictObject({ type: z.literal("envelope"), body: text, paper: z.enum(["ivory", "rose", "blue"]).optional(), handwriting: z.boolean().optional() }),
   "photo-album": z.strictObject({ type: z.literal("photo-album"), pages: z.array(media).min(1).max(12) }),
   plaque: z.strictObject({ type: z.literal("plaque"), body: text, audio: media.optional() }),
 };
@@ -46,6 +46,11 @@ function listeningSlot(x: number, y: number, kind: AssetType): Template["slots"]
     camera: { eye: [x, 2.3, 1.2], aim: [x, y, -2.2] } };
 }
 
+function envelopeSlot(x: number): Template["slots"][string] {
+  return { position: [x, 0, 0], compatible: ["envelope"],
+    camera: { eye: [x, 2, 0.5], aim: [x, 0, 0] } };
+}
+
 export const templates = {
   gallery: {
     navigation: ["guided", "orbit"] as readonly Mode[],
@@ -58,6 +63,12 @@ export const templates = {
     overview: { eye: [0, 2.3, 6.2], aim: [0, 1.4, -2.4] },
     orbitCenter: [0, 1.85, 2.2],
     slots: { left: listeningSlot(-2.1, 1.4, "record"), center: listeningSlot(1.3, 1.06, "turntable"), right: listeningSlot(-0.9, 1.4, "record") },
+  },
+  letterbox: {
+    navigation: ["tabletop"] as readonly Mode[],
+    overview: { eye: [0, 4, 1], aim: [0, 0, 0] },
+    orbitCenter: [0, 0, 0],
+    slots: { left: envelopeSlot(-1), center: envelopeSlot(0), right: envelopeSlot(1) },
   },
 } satisfies Record<string, Template>;
 
@@ -72,7 +83,7 @@ export const settingsSchema = z.strictObject({
 
 export const exhibitionSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  templateId: z.enum(["gallery", "listening-room"]),
+  templateId: z.enum(["gallery", "listening-room", "letterbox"]),
   title: z.string().min(1).max(100),
   settings: settingsSchema,
   navigation: z.enum(modes),
