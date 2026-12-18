@@ -74,3 +74,7 @@ All three official pages linked above returned HTTP 200 from the Exhibit cloud e
 - The pricing page lists Basic at $0/month, with up to 25 apps and two backends. Listed allowances include 400 GB-hours, 100 GB, and per backend 100 BCU-hours and 1 GB-month. Pro and Pro Plus are listed at $20 and $45/month. Basic is the candidate for the rules’ free-tier deployment requirement. Verify the actual account plan, region, workload fit and separate S3 costs before provisioning. Actual deployment and charges remain unverified.
 
 Phase 0 source verification is complete and ready for owner review. No AWS resources provisioned.
+
+## Phase 3B review
+
+Letterbox runs locally in the browser with original CSS and text assets. This phase used no AWS services or external media. Account-level plan, regional availability and actual operating costs remain deployment checks.

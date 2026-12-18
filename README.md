@@ -1,6 +1,6 @@
 # Exhibit
 
-A no-code immersive exhibition builder in development. The root route opens the Phase 1 gallery with three original studies, guided navigation, an artwork list and local appearance settings. Appearance saves to the current browser. Open Listening Room from the gallery or visit /listening-room to choose between two original demo records and play them on the turntable. See [progress](doc/PROGRESS.md) for current gates.
+A no-code immersive exhibition builder in development. The root route opens the Phase 1 gallery with three original studies, guided navigation, an artwork list and local appearance settings. Appearance saves to the current browser. Open Listening Room from the gallery or visit /listening-room to choose between two original demo records and play them on the turntable. Open Letterbox at /letterbox to unfold three fictional notes and customize the paper, text and handwriting for the current visit. See [progress](doc/PROGRESS.md) for current gates.
 
 ## Local setup
 

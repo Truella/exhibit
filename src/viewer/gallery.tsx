@@ -88,6 +88,7 @@ export default function Gallery() {
         <h1 className="font-serif text-4xl tracking-tight md:text-5xl">Exhibit</h1>
         <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
         <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
+        <Link href="/letterbox" className="ml-4 inline-block text-sm underline underline-offset-4">Letterbox</Link>
       </header>
       <div className="mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[1fr_17rem]">
         <section aria-label="Gallery" className="min-w-0">

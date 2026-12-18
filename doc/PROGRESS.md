@@ -61,3 +61,11 @@ Verification passed on the production build. ESLint, strict TypeScript, seven un
 Started from merged main at 53d7899. Added /listening-room, two original playable records, sleeve reveal, a 3D turntable tied to actual playback, mute, guided views, list view and readable track notes. The gallery and Listening Room share the stage, camera animator and fallback boundary. Recorded the original geometry, graphics and synthesized tracks in the asset ledger. No AWS work or external media.
 
 Lint, strict type checking, production build, seven unit tests and eight Chromium E2E tests passed. Desktop and Pixel 7 emulation verified record selection, actual playback, mute, switching records, route exit, rejected playback, and no horizontal overflow. Inspected desktop and mobile screenshots. Physical-device layout and speaker output remain untested. Next task is owner review before building Letterbox.
+
+## Phase 3B | Letterbox ready for owner review
+
+Started from merged main at ee177ae. Built /letterbox with three fictional notes in typed tabletop slots. Added animated flaps and paper unfolds, keyboard selection, native dialog reading, Escape and focus return, reduced-motion support, and visit-local changes to letter text, paper colour and handwriting. Updated the asset and AWS ledgers. No external assets, backend or AWS operations.
+
+Inspected desktop and Pixel 7 emulation screenshots of the tabletop and captured open-letter views. Browser tests check distinct letters, 6,000-character custom text, style changes, reduced motion and focus return. Physical devices remain untested. Memory Room follows after this review checkpoint.
+
+Lint, strict type checking, production build, seven unit tests and twelve Chromium tests passed. A parallel browser run encountered an ambiguous test locator and WebGL test timeouts. Scoped the locator to the textbox and reran the full suite serially.

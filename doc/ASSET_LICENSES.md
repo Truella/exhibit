@@ -35,3 +35,7 @@ The three paintings in src/templates/gallery.ts are original procedural composit
 ## Phase 3A Listening Room
 
 The two demo tracks, cover graphics, wall prints and room geometry are original procedural work authored for Exhibit, under the project MIT license. Sources live in src/templates/listening-room.ts and src/scene/listening-scene.tsx. Audio is synthesized locally as mono PCM when playback is requested. No imported media, external audio requests, or separate downloads are required. Keep this attribution with redistributed source.
+
+## Phase 3B Letterbox
+
+The fictional letters in src/templates/letterbox.ts and the CSS tabletop, envelopes, folds and stationery in src/viewer/letterbox.module.css are original Exhibit work under the repository MIT license. Typography uses system fonts. No third-party media files were acquired.
