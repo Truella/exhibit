@@ -6,7 +6,7 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/);
 const media = z.strictObject({ id, alt: z.string().max(500).optional(), transcript: text.optional() });
 export const assetSchemas = {
   frame: z.strictObject({ type: z.literal("frame"), story: text, palette: z.tuple([color, color, color, color]), composition: z.enum(["harbor", "ochre", "garden"]) }),
-  record: z.strictObject({ type: z.literal("record"), cover: media, audio: media.optional() }),
+  record: z.strictObject({ type: z.literal("record"), cover: media, audio: media.optional(), story: text.optional() }),
   turntable: z.strictObject({ type: z.literal("turntable"), recordIds: z.array(id).max(12) }),
   envelope: z.strictObject({ type: z.literal("envelope"), body: text }),
   "photo-album": z.strictObject({ type: z.literal("photo-album"), pages: z.array(media).min(1).max(12) }),
@@ -41,12 +41,23 @@ function gallerySlot(x: number): Template["slots"][string] {
   };
 }
 
+function listeningSlot(x: number, y: number, kind: AssetType): Template["slots"][string] {
+  return { position: [x, y, -2.2], compatible: [kind],
+    camera: { eye: [x, 2.3, 1.2], aim: [x, y, -2.2] } };
+}
+
 export const templates = {
   gallery: {
     navigation: ["guided", "orbit"] as readonly Mode[],
     overview: { eye: [0, 2.15, 6.2], aim: [0, 1.85, -3.85] },
     orbitCenter: [0, 1.85, 2.2],
     slots: { left: gallerySlot(-3.1), center: gallerySlot(0), right: gallerySlot(3.1) },
+  },
+  "listening-room": {
+    navigation: ["guided"] as readonly Mode[],
+    overview: { eye: [0, 2.3, 6.2], aim: [0, 1.4, -2.4] },
+    orbitCenter: [0, 1.85, 2.2],
+    slots: { left: listeningSlot(-2.1, 1.4, "record"), center: listeningSlot(1.3, 1.06, "turntable"), right: listeningSlot(-0.9, 1.4, "record") },
   },
 } satisfies Record<string, Template>;
 
@@ -61,7 +72,7 @@ export const settingsSchema = z.strictObject({
 
 export const exhibitionSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  templateId: z.literal("gallery"),
+  templateId: z.enum(["gallery", "listening-room"]),
   title: z.string().min(1).max(100),
   settings: settingsSchema,
   navigation: z.enum(modes),
@@ -76,6 +87,13 @@ export const exhibitionSchema = z.strictObject({
   config.items.forEach((item, index) => {
     if (ids.has(item.id) || slots.has(item.slot) || !template.slots[item.slot].compatible.includes(item.content.type)) {
       ctx.addIssue({ code: "custom", path: ["items", index], message: "Item IDs and slots must be unique and the asset must fit its slot." });
+    }
+    if (item.content.type === "turntable") {
+      const records = item.content.recordIds;
+      if (new Set(records).size !== records.length || records.some((key) =>
+        !config.items.some((candidate) => candidate.id === key && candidate.content.type === "record"))) {
+        ctx.addIssue({ code: "custom", path: ["items", index, "content", "recordIds"], message: "Turntable records must be distinct record items in this room." });
+      }
     }
     ids.add(item.id);
     slots.add(item.slot);
