@@ -86,3 +86,7 @@ Memory Room uses bundled historical photographs and browser-local narration. No 
 ## Phase 3D review
 
 Verified the local aws-amplify skill file is present and skills-lock.json records aws/agent-toolkit-for-aws at 0a3782312182fe2b0cafb5d1ba88ec566f0d79c0. The changes are browser-side gallery rendering, fixture routing and interaction tests. No new Amplify implementation, packaging, provisioning, account verification or deployment took place. Earlier toolkit usage evidence and pending deployment checks still apply.
+
+## Phase 4 | Creator Studio
+
+Phase 4 uses browser local storage for draft configuration and IndexedDB for uploaded media. It performs no Amplify API calls or AWS provisioning. The existing Amplify skill installation and earlier hosting checks remain documented above. Authentication, cloud storage, access controls and publishing belong to the subsequent AWS phase.

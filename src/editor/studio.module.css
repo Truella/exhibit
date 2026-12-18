@@ -15,3 +15,5 @@
 .preview { min-width: 0; overflow: auto; border: 1px solid #bca998; border-radius: 0.65rem; max-height: 83dvh; }
 .preview > div { min-height: auto; }
 @media (max-width: 900px) { .workspace { grid-template-columns: minmax(0, 1fr); } .preview { max-height: 56dvh; } }
+.preview [data-scene] { height: clamp(14rem, 41vh, 27rem); min-height: 0; }
+@media (max-width: 900px) { .preview [data-scene] { height: clamp(12rem, 32vh, 17rem); } }

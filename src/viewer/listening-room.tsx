@@ -99,7 +99,7 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
     </header>
     <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[1fr_19rem]">
       <section aria-label="Room view" className="min-w-0">
-        {!list && <div className="h-[52vh] min-h-72 overflow-hidden rounded-lg border border-[#94725f] bg-[#422c2c] text-white">
+        {!list && <div data-scene className="h-[52vh] min-h-72 overflow-hidden rounded-lg border border-[#94725f] bg-[#422c2c] text-white">
           <SceneBoundary><Scene config={config} stop={stop} active={active} playing={playing} reduced={reduced} select={select} /></SceneBoundary>
         </div>}
         <div className="mt-3 flex flex-wrap gap-2">

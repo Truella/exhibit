@@ -92,7 +92,7 @@ export default function MemoryRoom({ config }: { config: Exhibition }) {
     {!embedded && <Link href="/">Exhibit gallery</Link>}
     <h1>{config.title}</h1>
     <section aria-label="Memory Room">
-      {!list && <div className={styles.stage}><SceneBoundary>
+      {!list && <div data-scene className={styles.stage}><SceneBoundary>
         <Scene config={config} stop={stop} reduced={reduced} select={open} />
       </SceneBoundary></div>}
       <nav aria-label="Memories">

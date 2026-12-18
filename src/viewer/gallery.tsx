@@ -99,8 +99,8 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
   return (
     <Container className="min-h-dvh bg-[#f1ebe0] px-4 py-5 text-[#302720] md:px-8">
       <header className="mx-auto mb-5 max-w-7xl">
-        <h1 className="font-serif text-4xl tracking-tight md:text-5xl">Exhibit</h1>
-        <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
+        <h1 className="font-serif text-4xl tracking-tight md:text-5xl">{embedded ? config.title : "Exhibit"}</h1>
+        {!embedded && <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>}
         {!embedded && <>
         <Link href="/studio" className="mr-4 inline-block text-sm underline underline-offset-4">Creator Studio</Link>
         <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
@@ -112,7 +112,7 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
         <section aria-label="Gallery" className="min-w-0">
           <div className="overflow-hidden rounded-lg border border-[#bcae99] bg-[#dfd2c0]">
             {list ? <p className="p-5">List view is on. Choose a work below to inspect it.</p> :
-              <div className="h-[52vh] min-h-72 max-h-[45rem] lg:h-[68vh]">
+              <div data-scene className="h-[52vh] min-h-72 max-h-[45rem] lg:h-[68vh]">
                 <SceneBoundary><Scene config={config} stop={stop} angle={angle} reduced={still || systemReduced} select={focus} inspect={inspect} /></SceneBoundary>
               </div>}
             <div className="flex flex-wrap gap-2 border-t border-[#bcae99] bg-[#fff9ef] p-3">

@@ -60,3 +60,5 @@ The review images in doc/phase-3 are Playwright screenshots of the application. 
 ## Phase 4 | Template picker images
 
 The four WebP thumbnails under public/studio are resized captures from doc/phase-3. They reuse the original geometry and bundled artwork, including the previously credited Library of Congress photographs. No new third-party assets were acquired.
+
+tests/fixtures/studio-tone.mp3 is a locally synthesized 440 Hz tone used to verify audio import. Generated with FFmpeg's sine source. Original test fixture under the repository license.
