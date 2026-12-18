@@ -47,3 +47,11 @@ Owner authorized Phase 1 after the independent AWS source checks. Based this bra
 Lint, strict typecheck, one unit test and the production build passed. The first browser run used a locator that also matched Next.js's announcement region. Scoped the assertion to the gallery and verified desktop and Pixel 7 emulation. Captured rendered screenshots and interaction recordings with headless Chromium and Playwright FFmpeg. Browser resource timing after reload used cached responses and cannot establish a cold transfer budget. No physical-device FPS or exhaustive camera clipping measurements. Owner review of visual quality and camera feel is pending before Phase 2.
 
 No AWS provisioning or later phase changes. Next task is owner review of the gallery.
+
+## Phase 2 | shared engine and asset contract
+
+Owner approved continuing after merging PR #2. Started from main at 2baeebf. The original gallery now reads three frame entries, slots, authored camera poses, order and appearance from a validated versioned configuration. Added typed content schemas for all six asset kinds, gallery slot and order validation, deterministic serialization and a local browser repository that migrates Phase 1 appearance. The gallery supports guided stops and bounded orbit. Tabletop defines the authored pose interface for a future template. Explicit inspection state and native dialog focus behavior back the list and scene controls. One audio controller owns player handoff, mute and cleanup. There are no audio sources in this gallery fixture.
+
+No assets acquired or AWS work in this phase. Later asset interactions and tabletop rendering remain Phase 3 work.
+
+Verification passed on the production build. ESLint, strict TypeScript, seven unit tests, and four Chromium tests across desktop and Pixel 7 emulation passed. The browser checks covered appearance reload, gallery navigation, inspection, focus return, list view, and a saved config with altered slot assignments and stop order. The slot-to-pose mapping was checked directly in the unit suite. Phase 2 is ready for owner review.

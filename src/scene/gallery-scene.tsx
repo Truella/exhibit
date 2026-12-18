@@ -3,17 +3,18 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace, Vector3 } from "three";
-import { drawArtwork, gallery, type GallerySettings } from "../templates/gallery";
+import { drawArtwork } from "../templates/gallery";
+import { presets, templates, type Exhibition, type Frame, type Pose, type Vec3 } from "../domain/exhibition";
+import { cameraPose, cameraStep } from "./navigation";
 
-function Camera({ stop, reduced }: { stop: number; reduced: boolean }) {
+function Camera({ pose, reduced }: { pose: Pose; reduced: boolean }) {
   const eye = useMemo(() => new Vector3(), []);
   const target = useMemo(() => new Vector3(0, 1.8, -3.8), []);
   const aim = useMemo(() => new Vector3(), []);
   useFrame(({ camera }, delta) => {
-    const x = gallery.slots[stop] ?? 0;
-    eye.set(x, stop < 0 ? 2.15 : 1.85, stop < 0 ? 6.2 : -0.55);
-    aim.set(x, 1.85, -3.85);
-    const step = reduced ? 1 : 1 - Math.exp(-5 * Math.min(delta, 0.05));
+    eye.set(...pose.eye);
+    aim.set(...pose.aim);
+    const step = cameraStep(delta, reduced);
     camera.position.lerp(eye, step);
     target.lerp(aim, step);
     camera.lookAt(target);
@@ -21,20 +22,20 @@ function Camera({ stop, reduced }: { stop: number; reduced: boolean }) {
   return null;
 }
 
-function Painting({ index, finish, select }: { index: number; finish: string; select: () => void }) {
+function Painting({ frame, position, finish, select }: { frame: Frame; position: Vec3; finish: keyof typeof presets.finish; select: () => void }) {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
-    drawArtwork(canvas, index);
+    drawArtwork(canvas, frame);
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
     return map;
-  }, [index]);
+  }, [frame]);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
-    <group position={[gallery.slots[index], 1.85, gallery.wallZ]} onClick={(event) => { event.stopPropagation(); select(); }}>
+    <group position={position} onClick={(event) => { event.stopPropagation(); select(); }}>
       <mesh castShadow>
         <boxGeometry args={[2.28, 1.8, 0.12]} />
-        <meshStandardMaterial color={finish === "black" ? "#231e1b" : "#563324"} roughness={0.58} />
+        <meshStandardMaterial color={presets.finish[finish]} roughness={0.58} />
       </mesh>
       <mesh position={[0, 0, 0.065]}>
         <planeGeometry args={[2.14, 1.66]} />
@@ -48,14 +49,16 @@ function Painting({ index, finish, select }: { index: number; finish: string; se
   );
 }
 
-export default function GalleryScene({ settings, stop, reduced, select }: {
-  settings: GallerySettings; stop: number; reduced: boolean; select: (index: number) => void;
+export default function GalleryScene({ config, stop, angle, reduced, select }: {
+  config: Exhibition; stop: string | null; angle: number; reduced: boolean; select: (id: string) => void;
 }) {
-  const tint = settings.warmth === "warm" ? "#ffddb3" : "#f1f5ff";
+  const { settings } = config;
+  const template = templates[config.templateId];
+  const tint = presets.warmth[settings.warmth];
   return (
     <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 2.15, 6.2], fov: 56, near: 0.1, far: 35 }}
       fallback={<p className="p-5">3D is unavailable. Use the artwork list below.</p>}>
-      <Camera stop={stop} reduced={reduced} />
+      <Camera pose={cameraPose(config, stop, angle)} reduced={reduced} />
       <color attach="background" args={["#b6a898"]} />
       <ambientLight intensity={0.7} />
       <hemisphereLight args={["#fff0df", "#8d7865", 1.05]} />
@@ -69,7 +72,7 @@ export default function GalleryScene({ settings, stop, reduced, select }: {
       </mesh>)}
       <mesh receiveShadow position={[0, -0.08, 1.5]}>
         <boxGeometry args={[12, 0.16, 11]} />
-        <meshStandardMaterial color={settings.floor === "stone" ? "#aaa49b" : "#956d4c"} roughness={0.84} />
+        <meshStandardMaterial color={presets.floor[settings.floor]} roughness={0.84} />
       </mesh>
       {settings.floor === "oak" && Array.from({ length: 23 }, (_, i) => (
         <mesh key={i} receiveShadow position={[-5.72 + i * 0.52, 0.005, 1.5]}>
@@ -85,15 +88,19 @@ export default function GalleryScene({ settings, stop, reduced, select }: {
         <boxGeometry args={[8.2, 0.05, 0.08]} />
         <meshStandardMaterial color="#332a24" />
       </mesh>
-      {gallery.slots.map((x, index) => (
-        <group key={x}>
+      {Object.entries(template.slots).map(([slot, { position: [x] }]) => (
+        <group key={slot}>
           <mesh position={[x, 3.44, -2.65]} rotation={[0.38, 0, 0]}>
             <cylinderGeometry args={[0.09, 0.13, 0.24, 16]} />
             <meshStandardMaterial color="#312924" />
           </mesh>
           <pointLight position={[x, 3.27, -2.64]} intensity={settings.intensity} distance={5} color={tint} />
-          <Painting index={index} finish={settings.finish} select={() => select(index)} />
+
         </group>
+      ))}
+      {config.items.map(({ id, slot, content }) => content.type === "frame" && (
+        <Painting key={id} frame={content} position={template.slots[slot].position}
+          finish={settings.finish} select={() => select(id)} />
       ))}
       <directionalLight castShadow position={[-2, 3.5, 1]} intensity={0.9}
         shadow-mapSize={[1024, 1024]} shadow-bias={-0.0003} />
