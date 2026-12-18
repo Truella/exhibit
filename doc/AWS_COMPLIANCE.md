@@ -62,3 +62,15 @@ Owner sources: [competition rules](https://builder.aws.com/build/hackathons/f699
 | Operating costs | Price Hosting build time, compute and transfer, Postgres storage and compute, plus S3 storage, requests and transfer. Check auth/email and logging charges, plan limits, idle pauses, credits and regional availability. Draft and revision copies both consume storage. Rates and account eligibility remain open, so no dollar estimate or free-tier claim is recorded. |
 
 Phase 0 remains blocked for review under BUILD_PLAN.md. AWS resources provisioned in this task: zero. Phase 1 has not started.
+
+## Independent verification | 2026-12-18 UTC
+
+All three official pages linked above returned HTTP 200 from the Exhibit cloud environment. This supersedes the earlier network blocker.
+
+- The submission period runs from December 7, 2026 at 5:00 p.m. PT through January 15, 2027 at 11:59 p.m. PT. The rules require a live, publicly reachable app “built on the AWS Amplify free tier” and say to “Install the AWS Agent Toolkit with the AWS Amplify skill and use it to build the application.” They specify no Amplify generation.
+- Submit a public GitHub repository with application code, a README and an approved OSI open source license. The publicly posted demo should be shorter than three minutes. It must mention the competition verbally and begin its description with #AWSAmplifyCompetition.
+- Publish an AWS Builder Center article of at least 500 words covering the build and problem, a key insight, a community tip or resource, lessons, operating cost, app category, and links to the app, source and demo.
+- The Amplify User Guide identifies the current offering as Gen 3 and documents app hosting and an optional Postgres backend. This supports the owner-approved direction.
+- The pricing page lists Basic at $0/month, with up to 25 apps and two backends. Listed allowances include 400 GB-hours, 100 GB, and per backend 100 BCU-hours and 1 GB-month. Pro and Pro Plus are listed at $20 and $45/month. Basic is the candidate for the rules’ free-tier deployment requirement. Verify the actual account plan, region, workload fit and separate S3 costs before provisioning. Actual deployment and charges remain unverified.
+
+Phase 0 source verification is complete and ready for owner review. No AWS resources provisioned.

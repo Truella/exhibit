@@ -1,6 +1,6 @@
 # Exhibit
 
-A no-code immersive exhibition builder in development. Phase 0 serves a static development marker at the root. There are no exhibitions, accounts, uploads, persistence or deployed services yet. See [progress](PROGRESS.md) for current gates.
+A no-code immersive exhibition builder in development. The root route opens the Phase 1 gallery with three original studies, guided navigation, an artwork list and local appearance settings. Appearance saves to the current browser. See [progress](doc/PROGRESS.md) for current gates.
 
 ## Local setup
 
@@ -38,7 +38,7 @@ src/app hosts routes and the document shell. The following source directories re
 
 ## Dependency decisions
 
-Exact versions and transitive integrity hashes are in package-lock.json. These packages prepare later phases without shipping a scene on the root route.
+Exact versions and transitive integrity hashes are in package-lock.json. The root route loads the WebGL scene on the client. The artwork list and appearance controls are available in the page interface.
 
 |Purpose|Selected versions|
 |---|---|
@@ -50,6 +50,12 @@ Exact versions and transitive integrity hashes are in package-lock.json. These p
 |Component checks|Vitest 5.1.2, jsdom 31.3.0, Testing Library React 16.3.3 and DOM 10.4.2|
 |Browser checks|Playwright Test 1.66.1|
 
-[MIT](LICENSE) covers original code. Direct dependencies use MIT except TypeScript and Playwright Test (Apache-2.0). Preserve separate upstream notices. Transitives include MPL-2.0 tooling, LGPL libvips and CC-BY-4.0 browser data. Review actual redistributed bundles and notice/source obligations before release. See the [asset ledger](ASSET_LICENSES.md) for content rights. User uploads are excluded from the project license.
+[MIT](LICENSE) covers original code. Direct dependencies use MIT except TypeScript and Playwright Test (Apache-2.0). Preserve separate upstream notices. Transitives include MPL-2.0 tooling, LGPL libvips and CC-BY-4.0 browser data. Review actual redistributed bundles and notice/source obligations before release. See the [asset ledger](doc/ASSET_LICENSES.md) for content rights. User uploads are excluded from the project license.
 
-Follow [AWS compliance](AWS_COMPLIANCE.md) for the mandatory development skill and outstanding rules checks. No AWS runtime packages or deployment required for this scaffold.
+Follow [AWS compliance](doc/AWS_COMPLIANCE.md) for the mandatory development skill, verified rules and future deployment checks. No AWS runtime packages or deployment required for this scaffold.
+
+## Project documentation
+
+- [Product requirements](doc/PRD.md)
+- [Technical requirements](doc/TECHNICAL_PRD.md)
+- [Build plan](doc/BUILD_PLAN.md)

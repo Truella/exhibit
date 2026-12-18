@@ -6,10 +6,10 @@ This file applies to the repository unless a more specific owner-approved instru
 
 ## Read before implementation
 
-1. `PRD.md` — user-facing requirements, P0/P1/P2 scope and F01–F12 acceptance criteria.
-2. `TECHNICAL_PRD.md` — architecture, proposed dependencies, asset policy, security and validation gates.
-3. `BUILD_PLAN.md` — ordered tasks, phase boundaries and review gates.
-4. `PROGRESS.md`, `ASSET_LICENSES.md` and `AWS_COMPLIANCE.md` when present — actual progress, asset and compliance evidence. Create in Phase 0; these records are not yet completed implementation artifacts.
+1. `doc/PRD.md` — user-facing requirements, P0/P1/P2 scope and F01–F12 acceptance criteria.
+2. `doc/TECHNICAL_PRD.md` — architecture, proposed dependencies, asset policy, security and validation gates.
+3. `doc/BUILD_PLAN.md` — ordered tasks, phase boundaries and review gates.
+4. `doc/PROGRESS.md`, `doc/ASSET_LICENSES.md` and `doc/AWS_COMPLIANCE.md` when present — actual progress, asset and compliance evidence. Create in Phase 0; these records are not yet completed implementation artifacts.
 
 If documents conflict, explicit current owner instructions take precedence; PRD governs user-facing scope; technical PRD governs implementation; build plan governs sequence. Flag conflicts before expanding scope. Do not rewrite requirements to fit incomplete work. Record approved changes in status and affected docs.
 
@@ -21,20 +21,20 @@ If documents conflict, explicit current owner instructions take precedence; PRD 
 - Deterministic visual assets and animations. No generative AI, avatars, arbitrary 3D modelling, physics or unrelated features in P0. Do not add libraries without explaining need and checking compatibility/license.
 - Slot-based placement with bounded options; do not implement unrestricted drag/drop. Prioritize polished signature interaction per category over asset quantity.
 - Real creator flow and AWS-backed publishing in final P0. Local fixtures allowed for early phases only. No fake buttons, fake network success, hardcoded published output or silent persistence fallback. Published visitors need no login; draft data is owner-only. Unlisted is not private.
-- Only authorized/redistributable assets and audio. Update `ASSET_LICENSES.md` before adding any third-party asset; verify builder and public repository redistribution rights, preserve notices and reject uncertain assets. Record exact source/license for actual downloads; no search-result images or marketplace previews as production assets. No unapproved purchases, account creation or paid asset/API calls.
+- Only authorized/redistributable assets and audio. Update `doc/ASSET_LICENSES.md` before adding any third-party asset; verify builder and public repository redistribution rights, preserve notices and reject uncertain assets. Record exact source/license for actual downloads; no search-result images or marketplace previews as production assets. No unapproved purchases, account creation or paid asset/API calls.
 - Never expose secrets, weaken access rules, make bucket public, deploy paid resources or run destructive operations without explicit owner approval. Use sandbox/least privilege. Verify AWS requirements and permissions rather than guessing commands.
 - Accessibility and mobile support are requirements: DOM equivalents, focus, keyboard/touch, mute, reduced-motion, list fallback. Audio is opt-in; record animation reflects actual playback.
 - Visual quality: stylized realism, intentional lighting, texture and composition. Test real rendered results; do not assume correctness from code. Keep UI restrained, no generic filler marketing copy or invented statistics. Avoid em dashes in user-facing copy.
 
 ## Mandatory development governance
 
-- Install, discover and actually use the official AWS Agent Toolkit Amplify skill in Phase 0 following verified official AWS instructions. Use it for real Amplify planning and relevant implementation/deployment tasks; record sanitized evidence in `AWS_COMPLIANCE.md`. Reverify on new environments. No guessed commands, fabricated evidence or silent substitutes. If unavailable in Codex Cloud, report the exact blocker and seek an approved supported setup. No Phase 0 approval while blocked except an explicit limited non-AWS exception, which does not establish compliance.
-- Create and maintain `PROGRESS.md`, `ASSET_LICENSES.md`, `AWS_COMPLIANCE.md` as defined in technical PRD section 10. Update progress after every task, licensing before asset inclusion, and compliance after AWS tasks and at phase gates. Preserve history and record owner approvals. Do not create competing tracking files with old names.
+- Install, discover and actually use the official AWS Agent Toolkit Amplify skill in Phase 0 following verified official AWS instructions. Use it for real Amplify planning and relevant implementation/deployment tasks; record sanitized evidence in `doc/AWS_COMPLIANCE.md`. Reverify on new environments. No guessed commands, fabricated evidence or silent substitutes. If unavailable in Codex Cloud, report the exact blocker and seek an approved supported setup. No Phase 0 approval while blocked except an explicit limited non-AWS exception, which does not establish compliance.
+- Create and maintain `doc/PROGRESS.md`, `doc/ASSET_LICENSES.md`, `doc/AWS_COMPLIANCE.md` as defined in technical PRD section 10. Update progress after every task, licensing before asset inclusion, and compliance after AWS tasks and at phase gates. Preserve history and record owner approvals. Do not create competing tracking files with old names.
 - Preserve or create README, MIT LICENSE, `.gitignore` and safe `.env.example`. Keep source reproducible, third-party notices intact, and secrets/private content out of tracked files and logs. Never change repository visibility or deploy resources without owner approval. Before submission, verify current official rules and public repository, license, deployed app, video/article, costs and actual toolkit usage evidence.
 
 ## Remote/Codex workflow
 
-For each task, read requested phase, identify acceptance gate, outline small change set, implement and run checks. Use browser tools/Playwright if available to inspect screenshots, capture interaction recordings and test desktop/mobile. If remote environment cannot render WebGL or access assets, record the limitation and provide reproducible commands or screenshots from available tests; do not claim real visual validation. Ask owner to review Phase 1 visual proof before building remaining templates. Keep changes reviewable, update `PROGRESS.md` and relevant evidence ledgers, and stop at phase gate. Do not promise background work or future completion.
+For each task, read requested phase, identify acceptance gate, outline small change set, implement and run checks. Use browser tools/Playwright if available to inspect screenshots, capture interaction recordings and test desktop/mobile. If remote environment cannot render WebGL or access assets, record the limitation and provide reproducible commands or screenshots from available tests; do not claim real visual validation. Ask owner to review Phase 1 visual proof before building remaining templates. Keep changes reviewable, update `doc/PROGRESS.md` and relevant evidence ledgers, and stop at phase gate. Do not promise background work or future completion.
 
 Use package scripts for lint/typecheck/test/build/e2e; create missing scripts in Phase 0. Record actual command outcomes including failures. No disabling tests, suppressing compiler errors, unsafe casts or broad authorization just to pass. Favor simple typed components and scoped changes. Use a lockfile. Document new environment requirements and asset attribution. No secrets in screenshots/logs.
 

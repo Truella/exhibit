@@ -27,3 +27,7 @@ These are candidate design notes only. Favor real geometry, consistent metre sca
 |shared-surfaces, light|Procedural oak, plaster, concrete and marble presets. Use authored lights first. No HDRI selected. Poly Haven texture and license checks blocked by proxy 403. Defer external maps until terms verified.|
 
 Reject commercial tracks, marketplace previews, game-only redistribution terms and unknown sources. No hotlinks, purchases, generated artwork or unapproved downloads. Each original work also needs author and rights recorded before inclusion.
+
+## Phase 1 gallery originals
+
+The three paintings in src/templates/gallery.ts are original procedural compositions (Harbor Study, Ochre Noon, and Night Garden). Source and author: Exhibit project contributors, repository source at that path. Generated at runtime from canvas drawing commands. MIT project terms permit modification and redistribution. Retain the repository license. No acquisition or separate binary file. No third-party material.
