@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { browserMedia, type MediaKind } from "../services/local-media";
+
+export function Upload({ label, kind, onComplete }: { label: string; kind: MediaKind; onComplete: (id: string) => void }) {
+  const [file, setFile] = useState<File>();
+  const [progress, setProgress] = useState<number>();
+  const [status, setStatus] = useState("");
+  const operation = useRef<AbortController | null>(null);
+  const complete = useRef(onComplete);
+  useEffect(() => { complete.current = onComplete; }, [onComplete]);
+  useEffect(() => () => operation.current?.abort(), []);
+
+  async function upload() {
+    if (!file) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setStatus("");
+    try {
+      const id = await browserMedia.put(file, kind, controller.signal, setProgress);
+      if (!controller.signal.aborted) {
+        complete.current(id);
+        setStatus("Media saved in this browser.");
+      }
+    } catch (error) {
+      setStatus(controller.signal.aborted ? "Upload cancelled." : error instanceof Error ? error.message : "Could not save media. Try again.");
+    } finally { setProgress(undefined); operation.current = null; }
+  }
+
+  return <div>
+    <label>{label}<input type="file" disabled={progress !== undefined}
+      accept={kind === "image" ? "image/jpeg,image/png,image/webp" : "audio/mpeg,audio/ogg"}
+      onChange={(event) => { setFile(event.target.files?.[0]); setStatus(""); }} /></label>
+    <div>
+      <button disabled={!file || progress !== undefined} onClick={() => void upload()}>{status ? "Retry upload" : "Add media"}</button>
+      {progress !== undefined && <><progress aria-label="Saving media" value={progress} max={100} />
+        <button onClick={() => operation.current?.abort()}>Cancel upload</button></>}
+    </div>
+    {status && <p role="status">{status}</p>}
+  </div>;
+}

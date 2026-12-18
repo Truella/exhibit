@@ -2,7 +2,7 @@
 
 import { Block } from "../assets/album";
 import { meshes } from "../assets/meshes";
-import { templates, type Exhibition } from "../domain/exhibition";
+import { presets, templates, type Exhibition } from "../domain/exhibition";
 import { SceneStage } from "./scene-stage";
 import { Photograph } from "./framed-image";
 
@@ -20,9 +20,9 @@ export default function MemoryScene({ config, stop, reduced, select }: {
     <color attach="background" args={["#704431"]} />
     <hemisphereLight args={["#fff0d7", "#a26a52", 1.55]} />
     <directionalLight position={[-3, 5, 4]} intensity={1.7} color="#ffebc4" castShadow shadow-mapSize={[1024, 1024]} />
-    <pointLight position={[2.05, 1.88, -2.08]} color="#ffb25f" intensity={6} distance={4} />
+    <pointLight position={[2.05, 1.88, -2.08]} color={presets.warmth[config.settings.warmth]} intensity={config.settings.intensity / 4} distance={4} />
     <Block at={[0, 2, -3.1]} size={[9, 4, 0.2]} color={config.settings.wall} />
-    <Block at={[0, -0.1, 1]} size={[9, 0.2, 9]} color="#916342" />
+    <Block at={[0, -0.1, 1]} size={[9, 0.2, 9]} color={presets.floor[config.settings.floor]} />
     <Block at={[0, 0.07, -2.94]} size={[9, 0.14, 0.1]} color={walnut} />
     {[-4, 4].map((x) => <Block key={x} at={[x, 2, 1]} size={[0.2, 4, 8]} color="#986147" />)}
     <Block at={[0, 0.02, -0.6]} size={[5.6, 0.04, 3.6]} color="#7f3934" radius={0.01} />
@@ -57,10 +57,10 @@ export default function MemoryScene({ config, stop, reduced, select }: {
     </group>)}
     <Block at={[-0.35, 0.43, -0.25]} size={[2.35, 0.13, 1.04]} color={walnut} radius={0.06} />
     {[-1.22, 0.52].map((x) => <Block key={x} at={[x, 0.23, -0.25]} size={[0.12, 0.39, 0.72]} color="#492c21" />)}
-    {config.items.map(({ id, slot, content }) => <group key={id} position={slots[slot].position}
+    {config.items.map(({ id, slot, content, scale }) => <group key={id} position={slots[slot].position}
       onClick={(event) => { event.stopPropagation(); select(id); }}>
-      {content.type === "frame" && "photo" in content && <group scale={0.58}>
-        <Photograph id={content.photo.id} select={() => select(id)} />
+      {content.type === "frame" && "photo" in content && <group scale={0.58 * (scale ?? 1)}>
+        <Photograph finish={config.settings.finish} id={content.photo.id} select={() => select(id)} />
       </group>}
       {content.type === "photo-album" && <Album />}
       {content.type === "plaque" && <group rotation={[-0.22, 0, 0]}>

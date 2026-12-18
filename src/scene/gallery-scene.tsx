@@ -82,12 +82,12 @@ export default function GalleryScene({ config, stop, angle, reduced, select, ins
           <meshStandardMaterial color="#312923" />
         </mesh>)}
       </>}
-      {config.items.map(({ id, slot, content }) => {
+      {config.items.map(({ id, slot, content, scale }) => {
         if (content.type !== "frame") return null;
         const open = () => inspect(id);
         const approach = () => stop === id ? open() : select(id);
         return <group key={id} rotation={[0, circular ? -galleryAngles[slot] : 0, 0]}>
-          <group position={circular ? [0, 1.85, -3.93] : template.slots[slot].position}>
+          <group scale={scale ?? 1} position={circular ? [0, 1.85, -3.93] : template.slots[slot].position}>
             {"photo" in content
               ? <Photograph id={content.photo.id} finish={settings.finish} select={approach} />
               : <Painting frame={content} position={[0, 0, 0]} finish={settings.finish} select={approach} />}

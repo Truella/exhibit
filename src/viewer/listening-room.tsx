@@ -1,5 +1,9 @@
 "use client";
 
+import { useLocalMedia } from "./media-url";
+import { Print } from "./print";
+import { useContext } from "react";
+import { EmbeddedViewer } from "./embedded";
 import { assets } from "../assets/registry";
 
 import dynamic from "next/dynamic";
@@ -14,6 +18,8 @@ import { getTrack, synthesizeTrack } from "../templates/listening-room";
 const Scene = dynamic(() => import("../scene/listening-scene"), { ssr: false, loading: () => <p className="p-5">Loading room…</p> });
 
 export default function ListeningRoom({ config }: { config: Exhibition }) {
+  const embedded = useContext(EmbeddedViewer);
+  const Container = embedded ? "div" : "main";
   const items = orderedItems(config);
   const records = items.filter((item) => item.content.type === "record");
   const deck = items.find((item) => item.content.type === "turntable");
@@ -31,6 +37,8 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
   const [reduced, setReduced] = useState(false);
   const [error, setError] = useState("");
   const selected = records.find((item) => item.id === active);
+
+  const localAudio = useLocalMedia(selected?.content.type === "record" ? selected.content.audio?.id : undefined);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,7 +70,7 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
     const audio = player.current;
     if (!audio || selected?.content.type !== "record" || deck?.content.type !== "turntable") return;
     const track = getTrack(selected.content.audio?.id ?? "");
-    if (!track || !deck.content.recordIds.includes(selected.id)) {
+    if ((!track && !localAudio) || !deck.content.recordIds.includes(selected.id)) {
       setError("Audio is unavailable. Read the track notes below.");
       return;
     }
@@ -72,8 +80,8 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
     try {
       if (loaded.current !== selected.id) {
         if (url.current) URL.revokeObjectURL(url.current);
-        url.current = URL.createObjectURL(synthesizeTrack(track.notes));
-        audio.src = url.current;
+        url.current = track ? URL.createObjectURL(synthesizeTrack(track.notes)) : null;
+        audio.src = localAudio ?? url.current ?? "";
         loaded.current = selected.id;
       }
       await controller.play(audio);
@@ -84,9 +92,9 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
     }
   }
 
-  return <main className="min-h-dvh bg-[#efe3d1] px-4 py-6 text-[#35241f] md:px-8">
+  return <Container className="min-h-dvh bg-[#efe3d1] px-4 py-6 text-[#35241f] md:px-8">
     <header className="mx-auto mb-5 max-w-7xl">
-      <Link href="/" className="text-sm underline underline-offset-4">Exhibit gallery</Link>
+      {!embedded && <Link href="/" className="text-sm underline underline-offset-4">Exhibit gallery</Link>}
       <h1 className="mt-3 font-serif text-4xl md:text-6xl">{config.title}</h1>
     </header>
     <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[1fr_19rem]">
@@ -119,6 +127,7 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
         </ul>
         {selected?.content.type === "record" && <div className="border-t border-[#c9b49c] pt-3">
           <h3 className="font-serif text-xl">{selected.title}</h3>
+          {selected.content.cover.id.startsWith("local-") && <Print key={selected.content.cover.id} id={selected.content.cover.id} alt={selected.content.cover.alt ?? ""} />}
           <p className="my-2 text-sm leading-relaxed"><assets.record.Inspect content={selected.content} /></p>
           <div className="flex flex-wrap gap-2">
             <button disabled={pending} onClick={() => playing ? controller.stop() : void play()}>{playing ? "Pause" : "Play"}</button>
@@ -130,5 +139,5 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
           onPause={() => setPlaying(false)} onWaiting={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
       </section>
     </div>
-  </main>;
+  </Container>;
 }

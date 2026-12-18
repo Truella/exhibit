@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { exhibitionSchema, orderedItems, templates, type Exhibition, type Item } from "../domain/exhibition";
 import { localDrafts, type Draft } from "../services/local-drafts";
 import { SceneRuntime } from "../viewer/runtime";
+import { ContentFields } from "./content-fields";
 import { studioTemplates } from "./fixtures";
 import { changeTemplate, fits, moveToSlot, slots, withItems } from "./placement";
 import styles from "./studio.module.css";
@@ -57,8 +58,9 @@ function Editor({ initial }: { initial: Draft }) {
   const valid = exhibitionSchema.safeParse(config);
   const previewConfig = valid.success ? config : saved.config;
   function updateConfig(config: Exhibition) { setDraft({ ...draft, config }); }
-  function replace(item: Item) {
-    updateConfig(withItems(config, items.map((entry) => entry.id === item.id ? item : entry)));
+  function replace(item: Item, resetRights = false) {
+    setDraft({ ...draft, rights: resetRights ? false : draft.rights,
+      config: withItems(config, items.map((entry) => entry.id === item.id ? item : entry)) });
   }
   function shift(index: number, delta: number) {
     const next = [...items];
@@ -83,7 +85,7 @@ function Editor({ initial }: { initial: Draft }) {
       <section className={preview ? "" : styles.preview} aria-label="Exhibition preview">
         {draft.description && <p className="px-4 pt-2">{draft.description}</p>}
         {!previewConfig.items.length && <p className="px-4 pt-2">This exhibition has no objects yet.</p>}
-        <SceneRuntime config={previewConfig} />
+        <SceneRuntime config={previewConfig} embedded />
       </section>
       {!preview && <section aria-label="Studio controls">
         <nav aria-label="Editing panels" className={styles.actions}>{panels.map((name) =>
@@ -130,6 +132,9 @@ function Editor({ initial }: { initial: Draft }) {
               }}>Add {sample.content.type} to {slot}</button>;
             })}
             {selected && <>
+              <ContentFields key={selected.id} item={selected} items={items} update={(content) => replace({ ...selected, content }, true)} />
+              {selected.content.type === "frame" && <label>Frame scale<input type="range" min={0.75} max={1} step={0.05}
+                value={selected.scale ?? 1} onChange={(event) => replace({ ...selected, scale: Number(event.target.value) })} /></label>}
               <label>Object title<input required maxLength={100} value={selected.title} onChange={(event) => replace({ ...selected, title: event.target.value })} /></label>
               <label>Slot<select value={selected.slot} onChange={(event) => {
                 const slot = slots.find((value) => value === event.target.value);
@@ -143,6 +148,8 @@ function Editor({ initial }: { initial: Draft }) {
                 select("");
               }}>Remove object</button>
             </>}
+            <label><span><input type="checkbox" checked={draft.rights} onChange={(event) =>
+              setDraft({ ...draft, rights: event.target.checked })} /> I have permission to share the media in this draft.</span></label>
             {draft.unplaced.length > 0 && <section><h2>Unplaced objects</h2>
               {draft.unplaced.map((item) => {
                 const slot = slots.find((slot) => fits(config.templateId, slot, item) && !items.some((entry) => entry.slot === slot));

@@ -107,7 +107,7 @@ export const exhibitionSchema = z.strictObject({
   motion: z.enum(["instant", "smooth"]).optional(),
   order: z.array(id).max(12),
   items: z.array(z.strictObject({
-    id, slot: z.enum(["left", "center", "right"]), title: z.string().min(1).max(100), content,
+    id, scale: z.number().min(0.75).max(1).optional(), slot: z.enum(["left", "center", "right"]), title: z.string().min(1).max(100), content,
   })).max(12),
 }).superRefine((config, ctx) => {
   const template = templates[config.templateId];

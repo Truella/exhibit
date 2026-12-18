@@ -2,7 +2,7 @@
 
 import { meshes } from "../assets/meshes";
 import { Box } from "../assets/record-player";
-import { templates, type Exhibition } from "../domain/exhibition";
+import { presets, templates, type Exhibition } from "../domain/exhibition";
 import { getTrack } from "../templates/listening-room";
 import { SceneStage } from "./scene-stage";
 
@@ -16,11 +16,11 @@ export default function ListeningScene({ config, stop, active, playing, reduced,
     <color attach="background" args={["#261c21"]} />
     <ambientLight intensity={0.68} />
     <hemisphereLight args={["#ffdaa5", "#654352", 1.3]} />
-    <pointLight position={[3, 2.8, -0.8]} intensity={28} color="#ffb075" />
+    <pointLight position={[3, 2.8, -0.8]} intensity={config.settings.intensity * 1.17} color={presets.warmth[config.settings.warmth]} />
     <directionalLight position={[-3, 4, 3]} intensity={1.5} color="#ffdfb1" castShadow shadow-mapSize={[1024, 1024]} />
     <Box position={[0, 2, -3.1]} size={[10, 4, 0.2]} color={config.settings.wall} />
     {[-5, 5].map((x) => <Box key={x} position={[x, 2, 1.2]} size={[0.16, 4, 8.5]} color="#604239" />)}
-    <Box position={[0, -0.1, 1.5]} size={[10, 0.2, 10]} color="#674b39" />
+    <Box position={[0, -0.1, 1.5]} size={[10, 0.2, 10]} color={presets.floor[config.settings.floor]} />
     <Box position={[0, 0.012, 0.2]} size={[5.6, 0.026, 3.9]} color="#66333b" />
     {[-1.65, -1.5, 1.5, 1.65].map((z) => <Box key={z} position={[0, 0.03, z + 0.2]} size={[5.5, 0.009, 0.045]} color="#a46b5a" />)}
     <Box position={[-1.5, 0.9, -2.22]} size={[3.1, 0.15, 0.8]} color="#593522" />
@@ -48,7 +48,7 @@ export default function ListeningScene({ config, stop, active, playing, reduced,
       if (item.content.type !== "record") return null;
       const track = getTrack(item.content.cover.id);
       return <meshes.record key={item.id} position={position} hue={track?.hue ?? "#d2a368"}
-        accent={track?.accent ?? "#603828"} open={active === item.id} reduced={reduced} select={() => select(item.id)} />;
+        accent={track?.accent ?? "#603828"} coverId={item.content.cover.id.startsWith("local-") ? item.content.cover.id : undefined} open={active === item.id} reduced={reduced} select={() => select(item.id)} />;
     })}
   </SceneStage>;
 }
