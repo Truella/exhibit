@@ -35,3 +35,15 @@ Changed README.md, .gitignore, .env.example, .nvmrc, package.json and lock, tsco
 ## Owner review update
 
 The owner approved the Gen 3 architecture subject to compliance and pricing verification. This decision supersedes the proposed Gen 2 baseline for planning. Recorded the owner’s findings, source links, architecture implications and independent evidence in AWS_COMPLIANCE.md. Fresh Cloud requests returned CONNECT tunnel 403 for all three AWS sources. Only these two ledgers were edited. Phase 0 remains blocked. Next task is verifying the exact rules, qualifying plan and rates before returning for Phase 0 approval.
+
+## Independent AWS source verification | 2026-12-18 UTC
+
+Retried after the owner updated cloud internet access. Official rules, Amplify Gen 3 documentation and pricing all returned HTTP 200. Recorded the deadline, submission requirements, Gen 3 compatibility and published Basic allowances in AWS_COMPLIANCE.md. Phase 0 source verification is complete. Account-level plan, regional availability and actual operating costs remain future deployment checks. Phase 0 is ready for owner review.
+
+## Phase 1 gallery | owner review pending
+
+Owner authorized Phase 1 after the independent AWS source checks. Based this branch on merged main at 80b5026. Moved the three planning documents and three project ledgers into doc/ and updated entry point links. Built the local gallery with three original canvas paintings, framed WebGL geometry, a bench, track lights, guided stops, reduced motion, artwork inspection and a list view. The appearance form changes live materials and lighting and saves locally in the browser.
+
+Lint, strict typecheck, one unit test and the production build passed. The first browser run used a locator that also matched Next.js's announcement region. Scoped the assertion to the gallery and verified desktop and Pixel 7 emulation. Captured rendered screenshots and interaction recordings with headless Chromium and Playwright FFmpeg. Browser resource timing after reload used cached responses and cannot establish a cold transfer budget. No physical-device FPS or exhaustive camera clipping measurements. Owner review of visual quality and camera feel is pending before Phase 2.
+
+No AWS provisioning or later phase changes. Next task is owner review of the gallery.

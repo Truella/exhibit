@@ -1,11 +1,9 @@
-// @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import Home from "../src/app/page";
+import { defaults, readSettings } from "../src/templates/gallery";
 
-test("the development page identifies its phase inside the main landmark", () => {
-  render(<Home />);
-  const main = screen.getByRole("main");
-  expect(main.contains(screen.getByRole("heading", { level: 1, name: "Exhibit" }))).toBe(true);
-  expect(main.textContent).toContain("Phase 0");
+test("restores supported appearance settings and rejects invalid stored values", () => {
+  expect(readSettings("{")).toEqual(defaults);
+  expect(readSettings('{"floor":"stone","wall":"invalid","intensity":999,"finish":"black"}')).toEqual({
+    ...defaults, floor: "stone", intensity: 40, finish: "black",
+  });
 });
