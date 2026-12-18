@@ -29,7 +29,7 @@ export function SceneStage({ config, stop, angle = 0, reduced, children }: {
   return (
     <Canvas frameloop="demand" shadows dpr={[1, 1.5]} camera={{ position: cameraPose(config, null).eye, fov: 56, near: 0.1, far: 35 }}
       fallback={<p className="p-5">3D is unavailable. Use the controls below.</p>}>
-      <Camera pose={cameraPose(config, stop, angle)} reduced={reduced} />
+      <Camera pose={cameraPose(config, stop, angle)} reduced={reduced || config.motion === "instant"} />
       {children}
     </Canvas>
   );

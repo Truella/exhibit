@@ -43,7 +43,7 @@ export default function Letterbox({ config }: { config: Exhibition }) {
       <h1>{config.title}</h1>
       <p>Choose a letter to open it.</p>
     </header>
-    <section aria-label="Letter tabletop" className={styles.table}>
+    <section aria-label="Letter tabletop" className={styles.table} style={{ backgroundColor: config.settings.wall }}>
       <div aria-hidden="true" className={styles.notebook} />
       <div aria-hidden="true" className={styles.pen} />
       <ul className={styles.letters}>

@@ -104,6 +104,7 @@ export const exhibitionSchema = z.strictObject({
   title: z.string().min(1).max(100),
   settings: settingsSchema,
   navigation: z.enum(modes),
+  motion: z.enum(["instant", "smooth"]).optional(),
   order: z.array(id).max(12),
   items: z.array(z.strictObject({
     id, slot: z.enum(["left", "center", "right"]), title: z.string().min(1).max(100), content,
