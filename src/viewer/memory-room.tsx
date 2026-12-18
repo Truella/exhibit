@@ -1,8 +1,11 @@
 "use client";
 
+import { useContext } from "react";
+import { EmbeddedViewer } from "./embedded";
 import { assets } from "../assets/registry";
 
 import Link from "next/link";
+import { useLocalMedia } from "./media-url";
 import { Print } from "./print";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -64,6 +67,8 @@ function Narration({ text }: { text: string }) {
 }
 
 export default function MemoryRoom({ config }: { config: Exhibition }) {
+  const embedded = useContext(EmbeddedViewer);
+  const Container = embedded ? "div" : "main";
   const items = orderedItems(config);
   const [list, setList] = useState(false);
   const [page, setPage] = useState(0);
@@ -83,11 +88,11 @@ export default function MemoryRoom({ config }: { config: Exhibition }) {
     dialog.current?.showModal();
   }
 
-  return <main className={styles.room}>
-    <Link href="/">Exhibit gallery</Link>
+  return <Container className={styles.room}>
+    {!embedded && <Link href="/">Exhibit gallery</Link>}
     <h1>{config.title}</h1>
     <section aria-label="Memory Room">
-      {!list && <div className={styles.stage}><SceneBoundary>
+      {!list && <div data-scene className={styles.stage}><SceneBoundary>
         <Scene config={config} stop={stop} reduced={reduced} select={open} />
       </SceneBoundary></div>}
       <nav aria-label="Memories">
@@ -113,7 +118,7 @@ export default function MemoryRoom({ config }: { config: Exhibition }) {
         <Print id={image.id} alt={image.alt ?? ""} />
         <figcaption aria-live="polite">{content?.type === "frame" ? content.story : pages[page]?.caption}{photo && " · " + photo.credit}</figcaption>
       </figure>}
-      {content?.type === "plaque" && <><assets.plaque.Inspect content={content} /><Narration text={content.body} /></>}
+      {content?.type === "plaque" && <><assets.plaque.Inspect content={content} />{content.audio ? <PlaqueAudio id={content.audio.id} transcript={content.audio.transcript} /> : <Narration text={content.body} />}</>}
       <nav aria-label="Photo controls">
         {pages.length > 0 && <>
           <button disabled={page === 0} onClick={() => { setZoom(false); setPage(page - 1); }}>Previous page</button>
@@ -123,5 +128,14 @@ export default function MemoryRoom({ config }: { config: Exhibition }) {
         {image && <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? "Fit photo" : "Enlarge photo"}</button>}
       </nav>
     </dialog>
-  </main>;
+  </Container>;
+}
+
+function PlaqueAudio({ id, transcript }: { id: string; transcript?: string }) {
+  const url = useLocalMedia(id);
+  return <>
+    {url ? <audio controls preload="none" src={url} aria-label="Plaque narration" /> :
+      <p role="status">{url === undefined && id.startsWith("local-") ? "Loading narration…" : "Narration unavailable."}</p>}
+    {transcript && <p>{transcript}</p>}
+  </>;
 }

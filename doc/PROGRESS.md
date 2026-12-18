@@ -87,3 +87,14 @@ Added the circular arrangement with three physical bays, full rotation from the 
 All four routes now pass typed fixture data through SceneRuntime. Removed hardcoded album links, page captions and room selections. Added typed inspection and rendering registries, turntable selection and on-demand scene updates. Updated the asset and AWS ledgers. See the [Phase 3 manifest](phase-3/README.md) for the interaction matrix and browser captures.
 
 Lint, strict type checking, production build, 12 unit tests and 20 Chromium tests passed. Desktop and emulated Pixel 7 coverage includes full gallery rotation, frame zoom and opening a replacement photograph via its plaque. Speech cancellation used a test double. Real-device performance and audible narration remain unverified. No AWS resources provisioned. Awaiting visual approval before Phase 4.
+
+## Phase 4 | Creator Studio
+
+Started after owner approval from the merged Phase 3 tree, based on main at 9d18a96. One PR contains the dashboard and wizard, studio and placement, asset forms and media, and verification commits.
+
+- Added browser-local drafts for all four templates, actual renderer thumbnails, sample or empty starts, titles and descriptions.
+- Added slot swaps, guided order, unplaced objects, bounded frame scale, template-specific appearance controls, confirmed appearance reset, camera transition settings and the shared visitor preview.
+- Added form controls for all six interactive asset types, rights acknowledgement, local media validation and IndexedDB storage. Draft save supports autosave, manual retry and an unsaved-change warning.
+- Browser data stays in the current profile. There is no shared creator access or publishing in this phase. Frame scale is the available per-object size control. Editing history uses explicit save and appearance reset. Local file size checks enforce 10 MB for images and 15 MB for audio. Audio decode remains browser dependent.
+
+Verification: lint, strict type checking, production build, 14 unit tests and 26 Playwright Chromium tests passed. The first template-switch browser run timed out while locating the select. Targeted the combobox by role and reran the full suite. A concurrent build hit Next's build lock and the sequential build passed. Reviewed desktop and Pixel 7 emulation captures. Browser tests verified invalid file rejection, image preview and reload, forbidden placement, unplaced objects, letter editing, and imported plaque audio playback and cleanup. Physical-device review remains open. Phase 4 is ready for owner review.

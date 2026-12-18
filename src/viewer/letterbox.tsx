@@ -1,5 +1,7 @@
 "use client";
 
+import { useContext } from "react";
+import { EmbeddedViewer } from "./embedded";
 import { assets } from "../assets/registry";
 
 import Link from "next/link";
@@ -11,6 +13,8 @@ type Letter = Extract<Item["content"], { type: "envelope" }>;
 function focusLetter(node: HTMLElement | null) { node?.focus(); }
 
 export default function Letterbox({ config }: { config: Exhibition }) {
+  const embedded = useContext(EmbeddedViewer);
+  const Container = embedded ? "div" : "main";
   const letters = orderedItems(config).flatMap((item) =>
     item.content.type === "envelope" ? [{ ...item, content: item.content }] : [],
   );
@@ -37,13 +41,13 @@ export default function Letterbox({ config }: { config: Exhibition }) {
     setLettersById((current) => ({ ...current, [item.id]: { ...letter, ...patch } }));
   }
 
-  return <main className={styles.page}>
+  return <Container className={styles.page}>
     <header className={styles.header}>
-      <Link href="/">Exhibit gallery</Link>
+      {!embedded && <Link href="/">Exhibit gallery</Link>}
       <h1>{config.title}</h1>
       <p>Choose a letter to open it.</p>
     </header>
-    <section aria-label="Letter tabletop" className={styles.table}>
+    <section aria-label="Letter tabletop" className={styles.table} style={{ backgroundColor: config.settings.wall }}>
       <div aria-hidden="true" className={styles.notebook} />
       <div aria-hidden="true" className={styles.pen} />
       <ul className={styles.letters}>
@@ -70,9 +74,9 @@ export default function Letterbox({ config }: { config: Exhibition }) {
           <article tabIndex={-1} ref={focusLetter} aria-label="Letter text" className={styles.paper} data-paper={letter.paper ?? "ivory"} data-handwriting={letter.handwriting ?? false}>
             <assets.envelope.Inspect content={letter} />
           </article>
-          <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+          {!embedded && <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>
             {editing ? "Done editing" : "Customize letter"}
-          </button>
+          </button>}
           {editing && <div className={styles.editor}>
             <label>Letter text <textarea maxLength={10_000} rows={6} value={letter.body} onChange={(event) => change({ body: event.target.value })} /></label>
             <label>Paper colour <select value={letter.paper ?? "ivory"} onChange={(event) => {
@@ -84,5 +88,5 @@ export default function Letterbox({ config }: { config: Exhibition }) {
         </>}
       </>}
     </dialog>
-  </main>;
+  </Container>;
 }

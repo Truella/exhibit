@@ -1,0 +1,93 @@
+import { expect, test } from "@playwright/test";
+
+test("creates a gallery, replaces media, previews and restores the draft", async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/studio");
+  await expect(page.getByText("Create an exhibition to start your first draft.")).toBeVisible();
+  await page.getByRole("button", { name: "New exhibition" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Window studies");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page).toHaveURL(/\/studio\/[a-f0-9-]+$/);
+  const controls = page.getByRole("region", { name: "Studio controls" });
+  await controls.getByLabel("Object title").fill("");
+  await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Complete the required fields/)).toBeVisible();
+  await controls.getByLabel("Object title").fill("Thanksgiving window");
+  await controls.getByLabel("Artwork image").setInputFiles({
+    name: "bad.png", mimeType: "image/png", buffer: Buffer.from("invalid"),
+  });
+  await controls.getByRole("button", { name: "Add media" }).click();
+  await expect(controls.getByText("Choose a JPEG, PNG or WebP image.")).toBeVisible();
+  await controls.getByLabel("Artwork image").setInputFiles("public/assets/memory/8a41994v.jpg");
+  await controls.getByRole("button", { name: "Add media" }).click();
+  await expect(controls.getByText("Media saved in this browser.")).toBeVisible();
+  await controls.getByLabel("Image alt text").fill("A seasonal shop window");
+  await controls.getByLabel(/I have permission/).check();
+  await controls.getByRole("button", { name: "Appearance" }).click();
+  await controls.getByLabel("Floor").selectOption("stone");
+  await controls.getByRole("button", { name: "Experience" }).click();
+  await controls.getByLabel("Navigation").selectOption("orbit");
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("studio.png"), fullPage: true });
+  await page.getByRole("button", { name: "Visitor preview" }).click();
+  await expect(controls).toHaveCount(0);
+  await page.getByRole("button", { name: "Inspect Thanksgiving window" }).click();
+  const image = page.getByRole("img", { name: "A seasonal shop window" });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.reload();
+  await expect(controls.getByLabel("Object title")).toHaveValue("Thanksgiving window");
+  await expect(controls.getByLabel(/I have permission/)).toBeChecked();
+  await expect(page.getByRole("button", { name: "Orbit", exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("preserves incompatible objects and disables invalid placement", async ({ page }) => {
+  await page.goto("/studio");
+  await page.getByRole("button", { name: "New exhibition" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Listening notes");
+  await page.getByRole("radio", { name: /Listening Room/ }).check();
+  await page.getByRole("button", { name: "Create draft" }).click();
+  const controls = page.getByRole("region", { name: "Studio controls" });
+  await expect(controls.getByLabel("Slot").getByRole("option", { name: "center" })).toBeDisabled();
+  await controls.getByRole("button", { name: "Template", exact: true }).click();
+  page.on("dialog", (dialog) => dialog.accept());
+  await controls.getByRole("combobox", { name: "Template", exact: true }).selectOption("letterbox");
+  await controls.getByRole("button", { name: "Content", exact: true }).click();
+  await expect(controls.getByRole("heading", { name: "Unplaced objects" })).toBeVisible();
+  await controls.getByRole("button", { name: "Add envelope to left" }).click();
+  await controls.getByLabel("Letter text").fill("A new letter, written in the studio.");
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Visitor preview" }).click();
+  await page.getByRole("button", { name: "First frost" }).click();
+  await page.getByRole("button", { name: "Unfold letter" }).click();
+  await expect(page.getByRole("article")).toHaveText("A new letter, written in the studio.");
+});
+
+test("creates an empty Memory Room and plays a locally imported plaque recording", async ({ page }) => {
+  await page.goto("/studio");
+  await page.getByRole("button", { name: "New exhibition" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Family recordings");
+  await page.getByRole("radio", { name: /Memory Room/ }).check();
+  await page.getByRole("combobox", { name: "Start with" }).selectOption("empty");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page.getByText("This exhibition has no objects yet.")).toBeVisible();
+  const controls = page.getByRole("region", { name: "Studio controls" });
+  await controls.getByRole("button", { name: "Add plaque to right" }).click();
+  await controls.getByLabel("Plaque story").fill("An evening with family.");
+  await controls.getByLabel("Audio file").setInputFiles("tests/fixtures/studio-tone.mp3");
+  await controls.getByRole("button", { name: "Add media" }).click();
+  await expect(controls.getByText("Media saved in this browser.")).toBeVisible();
+  await controls.getByLabel("Transcript").fill("A single tone plays.");
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Visitor preview" }).click();
+  await page.getByRole("button", { name: "Three autumns" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("A single tone plays.")).toBeVisible();
+  const audio = dialog.getByLabel("Plaque narration");
+  await expect(audio).toHaveJSProperty("paused", true);
+  await audio.evaluate((element: HTMLAudioElement) => element.play());
+  await expect(audio).toHaveJSProperty("paused", false);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(audio).toHaveCount(0);
+});

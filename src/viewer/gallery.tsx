@@ -1,5 +1,7 @@
 "use client";
 
+import { useContext } from "react";
+import { EmbeddedViewer } from "./embedded";
 import { assets } from "../assets/registry";
 
 import dynamic from "next/dynamic";
@@ -24,6 +26,8 @@ function subscribeMotion(update: () => void) {
 }
 
 export default function Gallery({ config: initial, restoreGallery }: { config: Exhibition; restoreGallery?: boolean }) {
+  const embedded = useContext(EmbeddedViewer);
+  const Container = embedded ? "div" : "main";
   const [config, setConfig] = useState<Exhibition>(initial);
   const [zoom, setZoom] = useState(false);
   const [stop, setStop] = useState<string | null>(null);
@@ -93,19 +97,22 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
   }, [selected]);
 
   return (
-    <main className="min-h-dvh bg-[#f1ebe0] px-4 py-5 text-[#302720] md:px-8">
+    <Container className="min-h-dvh bg-[#f1ebe0] px-4 py-5 text-[#302720] md:px-8">
       <header className="mx-auto mb-5 max-w-7xl">
-        <h1 className="font-serif text-4xl tracking-tight md:text-5xl">Exhibit</h1>
-        <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
+        <h1 className="font-serif text-4xl tracking-tight md:text-5xl">{embedded ? config.title : "Exhibit"}</h1>
+        {!embedded && <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>}
+        {!embedded && <>
+        <Link href="/studio" className="mr-4 inline-block text-sm underline underline-offset-4">Creator Studio</Link>
         <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
         <Link href="/letterbox" className="ml-4 inline-block text-sm underline underline-offset-4">Letterbox</Link>
         <Link href="/memory-room" className="ml-4 inline-block text-sm underline underline-offset-4">Memory Room</Link>
+        </>}
       </header>
-      <div className="mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[1fr_17rem]">
+      <div className={embedded ? "mx-auto max-w-7xl" : "mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[1fr_17rem]"}>
         <section aria-label="Gallery" className="min-w-0">
           <div className="overflow-hidden rounded-lg border border-[#bcae99] bg-[#dfd2c0]">
             {list ? <p className="p-5">List view is on. Choose a work below to inspect it.</p> :
-              <div className="h-[52vh] min-h-72 max-h-[45rem] lg:h-[68vh]">
+              <div data-scene className="h-[52vh] min-h-72 max-h-[45rem] lg:h-[68vh]">
                 <SceneBoundary><Scene config={config} stop={stop} angle={angle} reduced={still || systemReduced} select={focus} inspect={inspect} /></SceneBoundary>
               </div>}
             <div className="flex flex-wrap gap-2 border-t border-[#bcae99] bg-[#fff9ef] p-3">
@@ -135,7 +142,7 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
             </li>)}
           </ul>
         </section>
-        <form id="gallery-appearance" className="grid gap-3 rounded-lg border border-[#bcae99] bg-[#fff9ef] p-4"
+        {!embedded && <form id="gallery-appearance" className="grid gap-3 rounded-lg border border-[#bcae99] bg-[#fff9ef] p-4"
           onSubmit={(event) => {
             event.preventDefault();
             try { localExhibitions(localStorage).save(config); setStatus("Appearance saved."); }
@@ -149,7 +156,7 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
           <label>Frame finish <select name="finish" value={config.settings.finish} onChange={changeAppearance}><option value="walnut">Walnut</option><option value="black">Black</option></select></label>
           <button type="submit">Save appearance</button>
           <p className="text-sm" role="status">{status}</p>
-        </form>
+        </form>}
       </div>
       <dialog ref={dialog} aria-labelledby="inspection-title" onClose={() => { audio.stop(); setInteraction(focusItem(stop)); }}
         className="m-auto w-[min(90vw,36rem)] rounded-xl bg-[#fff9ef] p-5 text-[#302720] shadow-xl backdrop:bg-black/60">
@@ -167,6 +174,6 @@ export default function Gallery({ config: initial, restoreGallery }: { config: E
           <button onClick={() => dialog.current?.close()}>Close</button>
         </>}
       </dialog>
-    </main>
+    </Container>
   );
 }

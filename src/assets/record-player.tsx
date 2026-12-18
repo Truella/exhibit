@@ -3,6 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, useEffect } from "react";
 import type { Group } from "three";
+import { usePhotoTexture } from "../scene/framed-image";
 import type { Vec3 } from "../domain/exhibition";
 
 export function Box({ position, size, color }: { position: Vec3; size: Vec3; color: string }) {
@@ -12,8 +13,8 @@ export function Box({ position, size, color }: { position: Vec3; size: Vec3; col
   </mesh>;
 }
 
-export function Sleeve({ position, hue, accent, open, reduced, select }: {
-  position: Vec3; hue: string; accent: string; open: boolean; reduced: boolean; select: () => void;
+export function Sleeve({ position, hue, accent, coverId, open, reduced, select }: {
+  position: Vec3; hue: string; accent: string; coverId?: string; open: boolean; reduced: boolean; select: () => void;
 }) {
   const disc = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
@@ -32,12 +33,24 @@ export function Sleeve({ position, hue, accent, open, reduced, select }: {
       </mesh>
     </group>
     <Box position={[0, 0, 0]} size={[0.9, 0.9, 0.05]} color={hue} />
-    <mesh position={[0.03, 0.04, 0.031]}>
+    {coverId ? <SleeveArtwork id={coverId} /> : <mesh position={[0.03, 0.04, 0.031]}>
       <ringGeometry args={[0.18, 0.31, 36]} />
       <meshStandardMaterial color={accent} />
-    </mesh>
+    </mesh>}
     <Box position={[0, -0.32, 0.033]} size={[0.65, 0.04, 0.01]} color="#ead8ae" />
   </group>;
+}
+
+function SleeveArtwork({ id }: { id: string }) {
+  const texture = usePhotoTexture(id);
+  if (!texture) return null;
+  const image = texture.image;
+  const aspect = image instanceof HTMLImageElement ? image.width / image.height : 1;
+  const width = Math.min(0.79, 0.65 * aspect);
+  return <mesh position={[0, 0.05, 0.031]}>
+    <planeGeometry args={[width, width / aspect]} />
+    <meshStandardMaterial map={texture} />
+  </mesh>;
 }
 
 export function Turntable({ position, hue, loaded, spinning }: {

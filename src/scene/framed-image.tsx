@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SRGBColorSpace, TextureLoader, type Texture } from "three";
+import { usePhotoSource } from "../viewer/media-url";
 import { presets, type Vec3 } from "../domain/exhibition";
 
 export function FramedImage({ texture, position, finish, select, aspect = 4 / 3 }: {
@@ -25,16 +26,23 @@ export function FramedImage({ texture, position, finish, select, aspect = 4 / 3 
   );
 }
 
-export function Photograph({ id, select, finish = "walnut" }: { id: string; select: () => void; finish?: keyof typeof presets.finish }) {
-  const [texture, setTexture] = useState<Texture>();
+export function usePhotoTexture(id: string) {
+  const [loaded, setLoaded] = useState<{ source: string; texture: Texture }>();
+  const source = usePhotoSource(id);
   useEffect(() => {
+    if (!source) return;
     let active = true;
-    const map = new TextureLoader().load("/assets/memory/" + id + ".jpg", (image) => {
+    const map = new TextureLoader().load(source, (image) => {
       image.colorSpace = SRGBColorSpace;
-      if (active) setTexture(image);
+      if (active) setLoaded({ source, texture: image });
     });
     return () => { active = false; map.dispose(); };
-  }, [id]);
+  }, [source]);
+  return loaded?.source === source ? loaded?.texture : undefined;
+}
+
+export function Photograph({ id, select, finish = "walnut" }: { id: string; select: () => void; finish?: keyof typeof presets.finish }) {
+  const texture = usePhotoTexture(id);
   return texture ? <FramedImage position={[0, 0, 0]} finish={finish} select={select}
     texture={texture} aspect={texture.image instanceof HTMLImageElement ? texture.image.width / texture.image.height : 1} /> :
     <mesh onClick={select}><boxGeometry args={[2.2, 1.8, 0.08]} /><meshStandardMaterial color="#dbcab4" /></mesh>;
