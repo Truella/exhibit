@@ -1,0 +1,19 @@
+.room { min-height: 100dvh; background: #ede3ce; color: #38281e; padding: 1.6rem max(1rem, (100vw - 74rem) / 2); }
+.room a { text-decoration: underline; text-underline-offset: 4px; }
+.room h1 { font: 400 clamp(2.2rem,5vw,4rem)/1.1 Georgia,serif; margin: 1rem 0 1.4rem; }
+.room h2 { font: 400 1.65rem Georgia,serif; }
+.stage { height: clamp(20rem, 60vh, 42rem); border-radius: 0.7rem; overflow: hidden; background: #704431; color: white; }
+.room nav, .reader header { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; padding: 1rem 0; }
+.reader header { justify-content: space-between; }
+.room li { padding: 1.5rem 0; border-top: 1px solid #b59f83; }
+.room p { max-width: 60ch; margin: 0.8rem 0; line-height: 1.7; }
+.room footer { font-size: 0.85rem; color: #64472e; }
+.reader { margin: auto; max-height: 94dvh; background: #fff6df; width: min(92vw, 50rem); padding: 0 1.3rem; border-radius: 0.65rem; color: inherit; }
+.reader::backdrop { background: #211709b8; }
+.reader figure { transform-origin: left; animation: turn 380ms ease-out; }
+.reader figcaption { padding: 0.8rem 0; font: italic 1.1rem Georgia,serif; }
+.photo { width: 100%; height: 46dvh; object-fit: contain; background: #30261c; }
+.reader figure[data-zoom=true] .photo { height: auto; }
+.reader:has(figure[data-zoom=true]) { width: min(96vw, 64rem); }
+@keyframes turn { from { transform: perspective(900px) rotateY(-58deg); opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .reader figure { animation: none; } }

@@ -59,3 +59,5 @@ Follow [AWS compliance](doc/AWS_COMPLIANCE.md) for the mandatory development ski
 - [Product requirements](doc/PRD.md)
 - [Technical requirements](doc/TECHNICAL_PRD.md)
 - [Build plan](doc/BUILD_PLAN.md)
+
+At `/memory-room`, explore Thanksgiving photographs from the Library of Congress, turn album pages, enlarge prints, or open the story plaque. Read-aloud requires a local English voice on the device. All captions and the full story are available in list view.

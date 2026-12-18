@@ -69,3 +69,11 @@ Started from merged main at ee177ae. Built /letterbox with three fictional notes
 Inspected desktop and Pixel 7 emulation screenshots of the tabletop and captured open-letter views. Browser tests check distinct letters, 6,000-character custom text, style changes, reduced motion and focus return. Physical devices remain untested. Memory Room follows after this review checkpoint.
 
 Lint, strict type checking, production build, seven unit tests and twelve Chromium tests passed. A parallel browser run encountered an ambiguous test locator and WebGL test timeouts. Scoped the locator to the textbox and reran the full suite serially.
+
+## Phase 3C | Memory Room
+
+Owner requested the next phase. Based this work on Letterbox commit 566f5d5 while PR #5 was open. Added the Memory Room route, historical Thanksgiving fixture, typed photo frames, shared frame geometry, upholstered sofa, side tables, lights, album and plaque. The four archival prints have captions and credits. The album supports bounded page turns and enlargement. List view supplies the same photographs, text and optional local English narration. Updated the asset and AWS ledgers.
+
+The initial Drei import exposed incompatible loader declarations. Used Three.js RoundedBoxGeometry directly and retained strict library checks. The initial continuous render loop timed out during the desktop album sequence. On-demand rendering brought the same test to 6.3 seconds. Browser narration cancellation uses a simulated speech service. Physical-device testing and listening to a real device voice remain open.
+
+Lint, strict type checking, production build, seven unit tests and all sixteen Chromium tests passed. Reviewed desktop and emulated Pixel 7 room and album screenshots. No AWS resources were provisioned. Awaiting owner review before Phase 3D.

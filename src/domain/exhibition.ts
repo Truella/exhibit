@@ -9,7 +9,7 @@ export const assetSchemas = {
   record: z.strictObject({ type: z.literal("record"), cover: media, audio: media.optional(), story: text.optional() }),
   turntable: z.strictObject({ type: z.literal("turntable"), recordIds: z.array(id).max(12) }),
   envelope: z.strictObject({ type: z.literal("envelope"), body: text, paper: z.enum(["ivory", "rose", "blue"]).optional(), handwriting: z.boolean().optional() }),
-  "photo-album": z.strictObject({ type: z.literal("photo-album"), pages: z.array(media).min(1).max(12) }),
+  "photo-album": z.strictObject({ type: z.literal("photo-album"), pages: z.array(media.extend({ caption: text.optional() })).min(1).max(12) }),
   plaque: z.strictObject({ type: z.literal("plaque"), body: text, audio: media.optional() }),
 };
 
@@ -51,6 +51,12 @@ function envelopeSlot(x: number): Template["slots"][string] {
     camera: { eye: [x, 2, 0.5], aim: [x, 0, 0] } };
 }
 
+function memorySlot(position: Vec3, kind: AssetType): Template["slots"][string] {
+  return { position, compatible: [kind], camera: {
+    eye: [position[0], Math.max(1.85, position[1]), position[2] + 2.25], aim: position,
+  } };
+}
+
 export const templates = {
   gallery: {
     navigation: ["guided", "orbit"] as readonly Mode[],
@@ -64,6 +70,16 @@ export const templates = {
     orbitCenter: [0, 1.85, 2.2],
     slots: { left: listeningSlot(-2.1, 1.4, "record"), center: listeningSlot(1.3, 1.06, "turntable"), right: listeningSlot(-0.9, 1.4, "record") },
   },
+  "memory-room": {
+    navigation: ["guided"] as readonly Mode[],
+    overview: { eye: [0, 1.8, 4.25], aim: [0, 1.55, -1.7] },
+    orbitCenter: [0, 1.5, 0],
+    slots: {
+      left: memorySlot([-0.45, 2.2, -2.91], "frame"),
+      center: memorySlot([-0.35, 0.56, -0.25], "photo-album"),
+      right: memorySlot([1.72, 0.94, -1.72], "plaque"),
+    },
+  },
   letterbox: {
     navigation: ["tabletop"] as readonly Mode[],
     overview: { eye: [0, 4, 1], aim: [0, 0, 0] },
@@ -72,7 +88,8 @@ export const templates = {
   },
 } satisfies Record<string, Template>;
 
-const content = z.discriminatedUnion("type", [
+const content = z.union([
+  z.strictObject({ type: z.literal("frame"), photo: media, story: text }),
   assetSchemas.frame, assetSchemas.record, assetSchemas.turntable, assetSchemas.envelope,
   assetSchemas["photo-album"], assetSchemas.plaque,
 ]);
@@ -83,7 +100,7 @@ export const settingsSchema = z.strictObject({
 
 export const exhibitionSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  templateId: z.enum(["gallery", "listening-room", "letterbox"]),
+  templateId: z.enum(["gallery", "listening-room", "letterbox", "memory-room"]),
   title: z.string().min(1).max(100),
   settings: settingsSchema,
   navigation: z.enum(modes),
@@ -98,6 +115,9 @@ export const exhibitionSchema = z.strictObject({
   config.items.forEach((item, index) => {
     if (ids.has(item.id) || slots.has(item.slot) || !template.slots[item.slot].compatible.includes(item.content.type)) {
       ctx.addIssue({ code: "custom", path: ["items", index], message: "Item IDs and slots must be unique and the asset must fit its slot." });
+    }
+    if (item.content.type === "frame" && ("photo" in item.content) !== (config.templateId === "memory-room")) {
+      ctx.addIssue({ code: "custom", path: ["items", index, "content"], message: "Frame source must match its template." });
     }
     if (item.content.type === "turntable") {
       const records = item.content.recordIds;

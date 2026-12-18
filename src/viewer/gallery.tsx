@@ -76,7 +76,7 @@ export default function Gallery() {
   }, []);
 
   useEffect(() => {
-    if (selected?.content.type === "frame") {
+    if (selected?.content.type === "frame" && "palette" in selected.content) {
       dialog.current?.showModal();
       if (art.current) drawArtwork(art.current, selected.content);
     }
@@ -89,6 +89,8 @@ export default function Gallery() {
         <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
         <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
         <Link href="/letterbox" className="ml-4 inline-block text-sm underline underline-offset-4">Letterbox</Link>
+        <Link href="/memory-room" className="ml-4 inline-block text-sm underline underline-offset-4">Memory Room</Link>
+        <Link href="/memory-room" className="ml-4 inline-block text-sm underline underline-offset-4">Memory Room</Link>
       </header>
       <div className="mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[1fr_17rem]">
         <section aria-label="Gallery" className="min-w-0">

@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { drawArtwork } from "../templates/gallery";
 import { presets, templates, type Exhibition, type Frame, type Vec3 } from "../domain/exhibition";
+import { FramedImage } from "./framed-image";
 import { SceneStage } from "./scene-stage";
 
 function Painting({ frame, position, finish, select }: { frame: Frame; position: Vec3; finish: keyof typeof presets.finish; select: () => void }) {
@@ -15,22 +16,7 @@ function Painting({ frame, position, finish, select }: { frame: Frame; position:
     return map;
   }, [frame]);
   useEffect(() => () => texture.dispose(), [texture]);
-  return (
-    <group position={position} onClick={(event) => { event.stopPropagation(); select(); }}>
-      <mesh castShadow>
-        <boxGeometry args={[2.28, 1.8, 0.12]} />
-        <meshStandardMaterial color={presets.finish[finish]} roughness={0.58} />
-      </mesh>
-      <mesh position={[0, 0, 0.065]}>
-        <planeGeometry args={[2.14, 1.66]} />
-        <meshStandardMaterial color="#eee1c8" />
-      </mesh>
-      <mesh position={[0, 0, 0.069]}>
-        <planeGeometry args={[1.94, 1.455]} />
-        <meshStandardMaterial map={texture} roughness={0.95} />
-      </mesh>
-    </group>
-  );
+  return <FramedImage texture={texture} position={position} finish={finish} select={select} />;
 }
 
 export default function GalleryScene({ config, stop, angle, reduced, select }: {
@@ -80,7 +66,7 @@ export default function GalleryScene({ config, stop, angle, reduced, select }: {
 
         </group>
       ))}
-      {config.items.map(({ id, slot, content }) => content.type === "frame" && (
+      {config.items.map(({ id, slot, content }) => content.type === "frame" && "palette" in content && (
         <Painting key={id} frame={content} position={template.slots[slot].position}
           finish={settings.finish} select={() => select(id)} />
       ))}

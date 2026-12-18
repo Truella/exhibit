@@ -39,3 +39,14 @@ The two demo tracks, cover graphics, wall prints and room geometry are original 
 ## Phase 3B Letterbox
 
 The fictional letters in src/templates/letterbox.ts and the CSS tabletop, envelopes, folds and stationery in src/viewer/letterbox.module.css are original Exhibit work under the repository MIT license. Typography uses system fonts. No third-party media files were acquired.
+
+## Phase 3C | Thanksgiving photographs
+
+Library of Congress, Prints and Photographs Division, FSA/OWI black-and-white photographs. U.S. federal work, public domain in the U.S. under [17 USC 105](https://www.copyright.gov/title17/92chap1.html#105). Each linked item states “No known restrictions.” Public repository redistribution, builder display and modifications permitted on this basis. Keep source credits. Candidate full JPEGs, no derivative edits.
+
+- 8a41994v.jpg • Wolcott, Marion Post, 1910-1990 • [catalog](https://www.loc.gov/pictures/collection/fsa/item/2017755700/) • [source](https://cdn.loc.gov/service/pnp/fsa/8a41000/8a41900/8a41994v.jpg)
+- 8c23094v.jpg • Lee, Russell, 1903-1986 • [catalog](https://www.loc.gov/pictures/collection/fsa/item/2017816462/) • [source](https://cdn.loc.gov/service/pnp/fsa/8c23000/8c23000/8c23094v.jpg)
+- 8d10751v.jpg • Collins, Marjory, 1912-1985 • [catalog](https://www.loc.gov/pictures/collection/fsa/item/2017840715/) • [source](https://cdn.loc.gov/service/pnp/fsa/8d10000/8d10700/8d10751v.jpg)
+- 8d10749v.jpg • Collins, Marjory, 1912-1985 • [catalog](https://www.loc.gov/pictures/collection/fsa/item/2017840713/) • [source](https://cdn.loc.gov/service/pnp/fsa/8d10000/8d10700/8d10749v.jpg)
+
+Acquired and inspected 2026-12-18 UTC. Paths under public/assets/memory/ with unchanged filenames. 8a41994v.jpg 198278 bytes, 8c23094v.jpg 262719 bytes, 8d10751v.jpg 270093 bytes, 8d10749v.jpg 325715 bytes. Original procedural room, captions and story use project MIT terms. Optional narration uses a local device voice.
