@@ -46,7 +46,7 @@ describe("exhibition contract", () => {
   });
 });
 
-test("navigation retargets immediately, respects reduced motion and bounds orbit", () => {
+test("navigation retargets immediately, respects reduced motion and keeps orbit centred through a full turn", () => {
   const first = navigate(galleryFixture.order, null, "next");
   const second = navigate(galleryFixture.order, first, "next");
   expect(cameraPose(galleryFixture, first)).not.toEqual(cameraPose(galleryFixture, second));
@@ -54,7 +54,14 @@ test("navigation retargets immediately, respects reduced motion and bounds orbit
   expect(cameraStep(0.016, true)).toBe(1);
   expect(cameraStep(0.016, false)).toBeGreaterThan(0);
   const orbit = { ...galleryFixture, navigation: "orbit" as const };
-  expect(cameraPose(orbit, null, 100)).toEqual(cameraPose(orbit, null, 0.87));
+  for (const angle of [-10, 0, 0.87, 100]) {
+    const pose = cameraPose(orbit, null, angle);
+    expect(pose.eye).toEqual(templates.gallery.orbitCenter);
+    const wrapped = cameraPose(orbit, null, angle + 2 * Math.PI);
+    pose.aim.forEach((value, i) => expect(wrapped.aim[i]).toBeCloseTo(value));
+  }
+  expect(cameraPose(orbit, first).aim[0]).toBeLessThan(0);
+  expect(cameraPose(orbit, "garden").aim[0]).toBeGreaterThan(0);
   expect(tabletopPose(templates.gallery.overview, { first: templates.gallery.slots.left.camera }, "first"))
     .toEqual(templates.gallery.slots.left.camera);
 });

@@ -1,5 +1,6 @@
-import Letterbox from "../../viewer/letterbox";
+import { SceneRuntime } from "../../viewer/runtime";
+import { letterbox } from "../../templates/letterbox";
 
-export default function LetterboxPage() {
-  return <Letterbox />;
+export default function Page() {
+  return <SceneRuntime config={letterbox} />;
 }

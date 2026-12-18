@@ -1,15 +1,18 @@
 "use client";
 
+import { assets } from "../assets/registry";
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { drawArtwork, galleryFixture } from "../templates/gallery";
+import { drawArtwork } from "../templates/gallery";
 import { orderedItems, settingsSchema, type Exhibition } from "../domain/exhibition";
 import { localExhibitions } from "../services/exhibition-repository";
 import { focusItem, inspectItem, type Inspection } from "../interactions/inspection";
 import { AudioController } from "../interactions/audio-controller";
 import { SceneBoundary } from "./scene-boundary";
-import { navigate } from "../scene/navigation";
+import { Print } from "./print";
+import { bayAngle, galleryAngles, navigate } from "../scene/navigation";
 
 const Scene = dynamic(() => import("../scene/gallery-scene"), { ssr: false, loading: () => <p className="p-5">Loading gallery…</p> });
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -20,8 +23,9 @@ function subscribeMotion(update: () => void) {
   return () => media.removeEventListener("change", update);
 }
 
-export default function Gallery() {
-  const [config, setConfig] = useState<Exhibition>(galleryFixture);
+export default function Gallery({ config: initial, restoreGallery }: { config: Exhibition; restoreGallery?: boolean }) {
+  const [config, setConfig] = useState<Exhibition>(initial);
+  const [zoom, setZoom] = useState(false);
   const [stop, setStop] = useState<string | null>(null);
   const [angle, setAngle] = useState(0);
   const [interaction, setInteraction] = useState<Inspection>({ phase: "idle" });
@@ -37,6 +41,11 @@ export default function Gallery() {
   const works = orderedItems(config);
   const selected = interaction.phase === "inspecting" ? works.find((item) => item.id === interaction.id) : undefined;
   const focused = works.find((item) => item.id === stop);
+  function inspect(id: string) {
+    audio.stop();
+    setZoom(false);
+    setInteraction(inspectItem(id));
+  }
   function focus(id: string | null) {
     audio.stop();
     setInteraction(focusItem(id));
@@ -48,7 +57,7 @@ export default function Gallery() {
   }
   function orbit(delta: number) {
     focus(null);
-    setAngle((current) => Math.max(-0.8, Math.min(0.8, current + delta)));
+    setAngle((current) => ((focused ? galleryAngles[focused.slot] : current) + delta) % (2 * Math.PI));
   }
   const [list, setList] = useState(false);
   const [still, setStill] = useState(false);
@@ -67,18 +76,19 @@ export default function Gallery() {
   }
 
   useEffect(() => {
+    if (!restoreGallery) return;
     try {
       const saved = localExhibitions(localStorage).load();
-      queueMicrotask(() => setConfig(saved));
+      if (saved.templateId === "gallery") queueMicrotask(() => setConfig(saved));
     } catch {
       queueMicrotask(() => setStatus("Saved exhibition could not be loaded."));
     }
-  }, []);
+  }, [restoreGallery]);
 
   useEffect(() => {
     if (selected?.content.type === "frame") {
       dialog.current?.showModal();
-      if (art.current) drawArtwork(art.current, selected.content);
+      if (art.current && "palette" in selected.content) drawArtwork(art.current, selected.content);
     }
   }, [selected]);
 
@@ -89,13 +99,14 @@ export default function Gallery() {
         <p className="mt-1 text-sm text-[#67594a]">{config.title}</p>
         <Link href="/listening-room" className="mt-2 inline-block text-sm underline underline-offset-4">Listening Room</Link>
         <Link href="/letterbox" className="ml-4 inline-block text-sm underline underline-offset-4">Letterbox</Link>
+        <Link href="/memory-room" className="ml-4 inline-block text-sm underline underline-offset-4">Memory Room</Link>
       </header>
       <div className="mx-auto grid max-w-7xl items-start gap-5 lg:grid-cols-[1fr_17rem]">
         <section aria-label="Gallery" className="min-w-0">
           <div className="overflow-hidden rounded-lg border border-[#bcae99] bg-[#dfd2c0]">
             {list ? <p className="p-5">List view is on. Choose a work below to inspect it.</p> :
               <div className="h-[52vh] min-h-72 max-h-[45rem] lg:h-[68vh]">
-                <SceneBoundary><Scene config={config} stop={stop} angle={angle} reduced={still || systemReduced} select={focus} /></SceneBoundary>
+                <SceneBoundary><Scene config={config} stop={stop} angle={angle} reduced={still || systemReduced} select={focus} inspect={inspect} /></SceneBoundary>
               </div>}
             <div className="flex flex-wrap gap-2 border-t border-[#bcae99] bg-[#fff9ef] p-3">
               <button onClick={() => move("overview")}>Overview</button>
@@ -104,10 +115,10 @@ export default function Gallery() {
               <button aria-pressed={config.navigation === "orbit"} onClick={() => {
                 move("overview");
                 setConfig({ ...config, navigation: config.navigation === "orbit" ? "guided" : "orbit" });
-              }}>Orbit</button>
+              }} title="Circular gallery">Orbit</button>
               {config.navigation === "orbit" && <>
-                <button onClick={() => orbit(-0.22)} disabled={angle <= -0.8 && stop === null}>Turn left</button>
-                <button onClick={() => orbit(0.22)} disabled={angle >= 0.8 && stop === null}>Turn right</button>
+                <button onClick={() => orbit(-bayAngle)}>Turn left</button>
+                <button onClick={() => orbit(bayAngle)}>Turn right</button>
               </>}
               <button aria-pressed={list} onClick={() => setList(!list)}>List view</button>
               <label className="flex items-center gap-2 px-2 text-sm"><input type="checkbox" checked={still || systemReduced} disabled={systemReduced} onChange={(e) => setStill(e.target.checked)} /> Reduced motion</label>
@@ -119,7 +130,7 @@ export default function Gallery() {
               <h2 className="mb-2 font-serif text-xl">{work.title}</h2>
               <div className="flex flex-wrap gap-2">
                 <button aria-label={`Focus ${work.title}`} onClick={() => { focus(work.id); setList(false); }}>Focus</button>
-                <button aria-label={`Inspect ${work.title}`} onClick={() => { audio.stop(); setInteraction(inspectItem(work.id)); }}>Inspect</button>
+                <button aria-label={`Inspect ${work.title}`} onClick={() => inspect(work.id)}>Inspect</button>
               </div>
             </li>)}
           </ul>
@@ -144,8 +155,15 @@ export default function Gallery() {
         className="m-auto w-[min(90vw,36rem)] rounded-xl bg-[#fff9ef] p-5 text-[#302720] shadow-xl backdrop:bg-black/60">
         {selected?.content.type === "frame" && <>
           <h2 id="inspection-title" className="mb-3 font-serif text-3xl">{selected.title}</h2>
-          <canvas ref={art} className="w-full" role="img" aria-label={selected.content.story} />
-          <p className="my-3">{selected.content.story}</p>
+          <div className="max-h-[55dvh] overflow-auto" tabIndex={0} aria-label="Artwork detail">
+            <div className={zoom ? "w-[200%] [&_img]:h-auto" : "w-full"}>
+              {"photo" in selected.content
+                ? <Print id={selected.content.photo.id} alt={selected.content.photo.alt ?? selected.title} />
+                : <canvas ref={art} className="w-full" role="img" aria-label={selected.content.story} />}
+            </div>
+          </div>
+          <button className="mt-3" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? "Fit artwork" : "Zoom in"}</button>
+          <div className="my-3"><assets.frame.Inspect content={selected.content} /></div>
           <button onClick={() => dialog.current?.close()}>Close</button>
         </>}
       </dialog>

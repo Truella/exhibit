@@ -59,3 +59,11 @@ Follow [AWS compliance](doc/AWS_COMPLIANCE.md) for the mandatory development ski
 - [Product requirements](doc/PRD.md)
 - [Technical requirements](doc/TECHNICAL_PRD.md)
 - [Build plan](doc/BUILD_PLAN.md)
+
+At `/memory-room`, explore Thanksgiving photographs from the Library of Congress, turn album pages, enlarge prints, or open the story plaque. Read-aloud requires a local English voice on the device. All captions and the full story are available in list view.
+
+## Phase 3 review
+
+At `/`, choose **Orbit** to switch between the straight gallery and its circular arrangement. Turn left or right to visit the next physical bay. Select a frame to approach it, then select it again to zoom or read its story. The plaque opens the same details directly. Previous and Next follow the configured order.
+
+The [Phase 3 manifest](doc/phase-3/README.md) links to rendered desktop and mobile captures for each template and lists the six interactions.

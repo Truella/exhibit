@@ -1,5 +1,6 @@
-import ListeningRoom from "../../viewer/listening-room";
+import { SceneRuntime } from "../../viewer/runtime";
+import { listeningRoom } from "../../templates/listening-room";
 
-export default function ListeningRoomPage() {
-  return <ListeningRoom />;
+export default function Page() {
+  return <SceneRuntime config={listeningRoom} />;
 }

@@ -78,3 +78,11 @@ Phase 0 source verification is complete and ready for owner review. No AWS resou
 ## Phase 3B review
 
 Letterbox runs locally in the browser with original CSS and text assets. This phase used no AWS services or external media. Account-level plan, regional availability and actual operating costs remain deployment checks.
+
+## Phase 3C review
+
+Memory Room uses bundled historical photographs and browser-local narration. No AWS services or billable infrastructure were provisioned. Photo sources and rights are recorded in ASSET_LICENSES.md.
+
+## Phase 3D review
+
+Verified the local aws-amplify skill file is present and skills-lock.json records aws/agent-toolkit-for-aws at 0a3782312182fe2b0cafb5d1ba88ec566f0d79c0. The changes are browser-side gallery rendering, fixture routing and interaction tests. No new Amplify implementation, packaging, provisioning, account verification or deployment took place. Earlier toolkit usage evidence and pending deployment checks still apply.

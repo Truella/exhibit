@@ -69,3 +69,21 @@ Started from merged main at ee177ae. Built /letterbox with three fictional notes
 Inspected desktop and Pixel 7 emulation screenshots of the tabletop and captured open-letter views. Browser tests check distinct letters, 6,000-character custom text, style changes, reduced motion and focus return. Physical devices remain untested. Memory Room follows after this review checkpoint.
 
 Lint, strict type checking, production build, seven unit tests and twelve Chromium tests passed. A parallel browser run encountered an ambiguous test locator and WebGL test timeouts. Scoped the locator to the textbox and reran the full suite serially.
+
+## Phase 3C | Memory Room
+
+Owner requested the next phase. Based this work on Letterbox commit 566f5d5 while PR #5 was open. Added the Memory Room route, historical Thanksgiving fixture, typed photo frames, shared frame geometry, upholstered sofa, side tables, lights, album and plaque. The four archival prints have captions and credits. The album supports bounded page turns and enlargement. List view supplies the same photographs, text and optional local English narration. Updated the asset and AWS ledgers.
+
+The initial Drei import exposed incompatible loader declarations. Used Three.js RoundedBoxGeometry directly and retained strict library checks. The initial continuous render loop timed out during the desktop album sequence. On-demand rendering brought the same test to 6.3 seconds. Browser narration cancellation uses a simulated speech service. Physical-device testing and listening to a real device voice remain open.
+
+Lint, strict type checking, production build, seven unit tests and all sixteen Chromium tests passed. Reviewed desktop and emulated Pixel 7 room and album screenshots. No AWS resources were provisioned. Awaiting owner review before Phase 3D.
+
+## Phase 3D | Gallery and Phase 3 integration
+
+The owner confirmed the 3B merge and requested all remaining Phase 3 work on phase-3/memory-room. Verified PR #5 merged into main at f54472d and draft PR #6 targets main. Kept the existing 3C commit and continued on that branch.
+
+Added the circular arrangement with three physical bays, full rotation from the centre, short approaches, clickable frames, shared story plaques and zoom. Replaced the old limited orbit test with full-turn and centre-position assertions. Saved orbit configurations now open the circular arrangement. Added gallery photo support and removed a duplicate Memory Room link.
+
+All four routes now pass typed fixture data through SceneRuntime. Removed hardcoded album links, page captions and room selections. Added typed inspection and rendering registries, turntable selection and on-demand scene updates. Updated the asset and AWS ledgers. See the [Phase 3 manifest](phase-3/README.md) for the interaction matrix and browser captures.
+
+Lint, strict type checking, production build, 12 unit tests and 20 Chromium tests passed. Desktop and emulated Pixel 7 coverage includes full gallery rotation, frame zoom and opening a replacement photograph via its plaque. Speech cancellation used a test double. Real-device performance and audible narration remain unverified. No AWS resources provisioned. Awaiting visual approval before Phase 4.
