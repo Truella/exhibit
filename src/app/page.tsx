@@ -1,5 +1,6 @@
-import Gallery from "../viewer/gallery";
+import { SceneRuntime } from "../viewer/runtime";
+import { galleryFixture } from "../templates/gallery";
 
-export default function Home() {
-  return <Gallery />;
+export default function Page() {
+  return <SceneRuntime config={galleryFixture} restoreGallery />;
 }

@@ -1,13 +1,21 @@
-import { templates, type Exhibition, type Pose } from "../domain/exhibition";
+import { templates, type Exhibition, type Item, type Pose } from "../domain/exhibition";
+
+export const bayAngle = 2 * Math.PI / 3;
+export const galleryAngles = { left: -bayAngle, center: 0, right: bayAngle } satisfies Record<Item["slot"], number>;
 
 export function cameraPose(config: Exhibition, id: string | null, orbitAngle = 0): Pose {
   const template = templates[config.templateId];
   const item = config.items.find((candidate) => candidate.id === id);
-  const focused = item ? template.slots[item.slot].camera : template.overview;
-  if (config.navigation !== "orbit" || item) return focused;
+  if (config.navigation !== "orbit") return item ? template.slots[item.slot].camera : template.overview;
   const [x, y, z] = template.orbitCenter;
-  const angle = Math.max(-0.87, Math.min(0.87, orbitAngle));
-  return { eye: [x + 3.8 * Math.sin(angle), y + 0.3, z + 3.8 * Math.cos(angle)], aim: template.overview.aim };
+  const angle = item ? galleryAngles[item.slot] : orbitAngle;
+  const dx = Math.sin(angle);
+  const dz = -Math.cos(angle);
+  const approach = item ? 0.85 : 0;
+  return {
+    eye: [x + approach * dx, y, z + approach * dz],
+    aim: [x + 4 * dx, y, z + 4 * dz],
+  };
 }
 
 export function cameraStep(delta: number, reduced: boolean) {

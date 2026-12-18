@@ -60,3 +60,56 @@ test("a saved configuration drives list order and orbit navigation", async ({ pa
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.locator("section [aria-live]")).toHaveText("Night Garden");
 });
+
+test("circular gallery wraps, approaches a frame and zooms", async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Orbit").click();
+  const canvas = page.locator("section canvas");
+  await expect(canvas).toBeVisible();
+  const paint = () => canvas.evaluate(() => new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))));
+  await paint();
+  await page.screenshot({ path: info.outputPath("circular.png") });
+  for (const title of ["Night Garden", "Harbor Study", "Ochre Noon"]) {
+    await button("Turn right").click();
+    await paint();
+    await canvas.click();
+    await expect(page.locator("section [aria-live]")).toHaveText(title);
+  }
+  await canvas.click();
+  await expect(page.getByRole("dialog")).toContainText("Ochre Noon");
+  await button("Zoom in").click();
+  await expect(button("Fit artwork")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button("Turn left").click();
+  await paint();
+  await canvas.click();
+  await expect(page.locator("section [aria-live]")).toHaveText("Harbor Study");
+});
+
+test("a gallery plaque opens a replacement photo and story", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save appearance" }).click();
+  await page.evaluate(() => {
+    const key = "exhibit.exhibition.v1";
+    const config = JSON.parse(localStorage.getItem(key)!);
+    config.navigation = "orbit";
+    config.items = [{ id: "custom", title: "Holiday", slot: "center", content: {
+      type: "frame", photo: { id: "8a41994v", alt: "Shop window" }, story: "A seasonal greeting.",
+    } }];
+    config.order = ["custom"];
+    localStorage.setItem(key, JSON.stringify(config));
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Holiday" })).toBeVisible();
+  await page.waitForFunction(() => performance.getEntriesByType("resource").some((entry) => entry.name.endsWith("8a41994v.jpg")));
+  const canvas = page.locator("section canvas");
+  const size = await canvas.evaluate((element) => ({ w: element.clientWidth, h: element.clientHeight }));
+  // The plaque sits just below the lower right corner of the frame.
+  await canvas.click({ position: { x: size.w / 2 + size.h * 0.22, y: size.h * 0.77 } });
+  await expect(page.getByRole("dialog")).toContainText("A seasonal greeting.");
+  await expect(page.getByRole("img", { name: "Shop window" })).toBeVisible();
+});

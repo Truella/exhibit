@@ -1,20 +1,22 @@
 "use client";
 
+import { assets } from "../assets/registry";
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { orderedItems } from "../domain/exhibition";
+import { type Exhibition, orderedItems } from "../domain/exhibition";
 import { AudioController } from "../interactions/audio-controller";
 import { navigate } from "../scene/navigation";
 import { SceneBoundary } from "./scene-boundary";
-import { getTrack, listeningRoom, synthesizeTrack } from "../templates/listening-room";
+import { getTrack, synthesizeTrack } from "../templates/listening-room";
 
 const Scene = dynamic(() => import("../scene/listening-scene"), { ssr: false, loading: () => <p className="p-5">Loading room…</p> });
-const items = orderedItems(listeningRoom);
-const records = items.filter((item) => item.content.type === "record");
-const deck = items.find((item) => item.content.type === "turntable");
 
-export default function ListeningRoom() {
+export default function ListeningRoom({ config }: { config: Exhibition }) {
+  const items = orderedItems(config);
+  const records = items.filter((item) => item.content.type === "record");
+  const deck = items.find((item) => item.content.type === "turntable");
   const [controller] = useState(() => new AudioController());
   const player = useRef<HTMLAudioElement>(null);
   const url = useRef<string | null>(null);
@@ -85,21 +87,22 @@ export default function ListeningRoom() {
   return <main className="min-h-dvh bg-[#efe3d1] px-4 py-6 text-[#35241f] md:px-8">
     <header className="mx-auto mb-5 max-w-7xl">
       <Link href="/" className="text-sm underline underline-offset-4">Exhibit gallery</Link>
-      <h1 className="mt-3 font-serif text-4xl md:text-6xl">Listening Room</h1>
+      <h1 className="mt-3 font-serif text-4xl md:text-6xl">{config.title}</h1>
     </header>
     <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[1fr_19rem]">
       <section aria-label="Room view" className="min-w-0">
         {!list && <div className="h-[52vh] min-h-72 overflow-hidden rounded-lg border border-[#94725f] bg-[#422c2c] text-white">
-          <SceneBoundary><Scene config={listeningRoom} stop={stop} active={active} playing={playing} reduced={reduced} select={select} /></SceneBoundary>
+          <SceneBoundary><Scene config={config} stop={stop} active={active} playing={playing} reduced={reduced} select={select} /></SceneBoundary>
         </div>}
         <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={() => select(null)}>Overview</button>
-          <button onClick={() => select(navigate(listeningRoom.order, stop, "previous"))} disabled={!stop || stop === listeningRoom.order[0]}>Previous</button>
-          <button onClick={() => select(navigate(listeningRoom.order, stop, "next"))} disabled={stop === listeningRoom.order.at(-1)}>Next</button>
+          <button onClick={() => select(navigate(config.order, stop, "previous"))} disabled={!stop || stop === config.order[0]}>Previous</button>
+          <button onClick={() => select(navigate(config.order, stop, "next"))} disabled={!items.length || stop === config.order.at(-1)}>Next</button>
           <button onClick={() => setList(!list)} aria-pressed={list}>List view</button>
-          <button onClick={() => select(deck?.id ?? null)}>View turntable</button>
+          {deck && <button onClick={() => select(deck.id)}>View turntable</button>}
         </div>
         <p className="mt-3" aria-live="polite">{items.find((item) => item.id === stop)?.title ?? "Room overview"}</p>
+        {deck?.content.type === "turntable" && stop === deck.id && <assets.turntable.Inspect content={deck.content} />}
       </section>
       <section className="rounded-lg border border-[#a98c75] bg-[#fff9ef] p-4" aria-label="Records">
         <h2 className="font-serif text-2xl">Records</h2>
@@ -116,7 +119,7 @@ export default function ListeningRoom() {
         </ul>
         {selected?.content.type === "record" && <div className="border-t border-[#c9b49c] pt-3">
           <h3 className="font-serif text-xl">{selected.title}</h3>
-          <p className="my-2 text-sm leading-relaxed">{selected.content.story}</p>
+          <p className="my-2 text-sm leading-relaxed"><assets.record.Inspect content={selected.content} /></p>
           <div className="flex flex-wrap gap-2">
             <button disabled={pending} onClick={() => playing ? controller.stop() : void play()}>{playing ? "Pause" : "Play"}</button>
             <button aria-pressed={muted} onClick={() => { controller.setMuted(!muted); setMuted(!muted); }}>{muted ? "Unmute" : "Mute"}</button>

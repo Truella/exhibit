@@ -1,5 +1,6 @@
-import MemoryRoom from "../../viewer/memory-room";
+import { SceneRuntime } from "../../viewer/runtime";
+import { memoryRoom } from "../../templates/memory-room";
 
-export default function MemoryRoomPage() {
-  return <MemoryRoom />;
+export default function Page() {
+  return <SceneRuntime config={memoryRoom} />;
 }

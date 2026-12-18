@@ -50,3 +50,9 @@ Library of Congress, Prints and Photographs Division, FSA/OWI black-and-white ph
 - 8d10749v.jpg • Collins, Marjory, 1912-1985 • [catalog](https://www.loc.gov/pictures/collection/fsa/item/2017840713/) • [source](https://cdn.loc.gov/service/pnp/fsa/8d10000/8d10700/8d10749v.jpg)
 
 Acquired and inspected 2026-12-18 UTC. Paths under public/assets/memory/ with unchanged filenames. 8a41994v.jpg 198278 bytes, 8c23094v.jpg 262719 bytes, 8d10751v.jpg 270093 bytes, 8d10749v.jpg 325715 bytes. Original procedural room, captions and story use project MIT terms. Optional narration uses a local device voice.
+
+## Phase 3D | Gallery variant
+
+Original procedural faceted gallery walls, floor inlays, lighting tracks, trim and shared plaque geometry in src/scene. MIT under the repository license. Reuses existing generated paintings and approved fixture content. No new external files or dependencies.
+
+The review images in doc/phase-3 are Playwright screenshots of the application. Memory Room screenshots include the same Library of Congress photographs documented above. No additional third-party artwork was acquired.

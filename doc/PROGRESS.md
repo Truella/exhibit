@@ -77,3 +77,13 @@ Owner requested the next phase. Based this work on Letterbox commit 566f5d5 whil
 The initial Drei import exposed incompatible loader declarations. Used Three.js RoundedBoxGeometry directly and retained strict library checks. The initial continuous render loop timed out during the desktop album sequence. On-demand rendering brought the same test to 6.3 seconds. Browser narration cancellation uses a simulated speech service. Physical-device testing and listening to a real device voice remain open.
 
 Lint, strict type checking, production build, seven unit tests and all sixteen Chromium tests passed. Reviewed desktop and emulated Pixel 7 room and album screenshots. No AWS resources were provisioned. Awaiting owner review before Phase 3D.
+
+## Phase 3D | Gallery and Phase 3 integration
+
+The owner confirmed the 3B merge and requested all remaining Phase 3 work on phase-3/memory-room. Verified PR #5 merged into main at f54472d and draft PR #6 targets main. Kept the existing 3C commit and continued on that branch.
+
+Added the circular arrangement with three physical bays, full rotation from the centre, short approaches, clickable frames, shared story plaques and zoom. Replaced the old limited orbit test with full-turn and centre-position assertions. Saved orbit configurations now open the circular arrangement. Added gallery photo support and removed a duplicate Memory Room link.
+
+All four routes now pass typed fixture data through SceneRuntime. Removed hardcoded album links, page captions and room selections. Added typed inspection and rendering registries, turntable selection and on-demand scene updates. Updated the asset and AWS ledgers. See the [Phase 3 manifest](phase-3/README.md) for the interaction matrix and browser captures.
+
+Lint, strict type checking, production build, 12 unit tests and 20 Chromium tests passed. Desktop and emulated Pixel 7 coverage includes full gallery rotation, frame zoom and opening a replacement photograph via its plaque. Speech cancellation used a test double. Real-device performance and audible narration remain unverified. No AWS resources provisioned. Awaiting visual approval before Phase 4.

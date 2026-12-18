@@ -1,16 +1,18 @@
 "use client";
 
+import { assets } from "../assets/registry";
+
 import Link from "next/link";
-import Image from "next/image";
+import { Print } from "./print";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { orderedItems } from "../domain/exhibition";
-import { memoryRoom, photographs } from "../templates/memory-room";
+import { type Exhibition, orderedItems } from "../domain/exhibition";
+import { photographs } from "../templates/memory-room";
 import { SceneBoundary } from "./scene-boundary";
 import styles from "./memory.module.css";
 
 const Scene = dynamic(() => import("../scene/memory-scene"), { ssr: false });
-const items = orderedItems(memoryRoom);
+const AlbumDetails = assets["photo-album"].Inspect;
 const motion = "(prefers-reduced-motion: reduce)";
 function subscribe(update: () => void) {
   const media = window.matchMedia(motion);
@@ -61,14 +63,8 @@ function Narration({ text }: { text: string }) {
   </>;
 }
 
-function Print({ id, alt }: { id: string; alt: string }) {
-  const [missing, setMissing] = useState(false);
-  return missing ? <p role="status">Photograph unavailable. {alt}</p> :
-    <Image unoptimized width={1024} height={768} className={styles.photo}
-      src={`/assets/memory/${id}.jpg`} alt={alt} onError={() => setMissing(true)} />;
-}
-
-export default function MemoryRoom() {
+export default function MemoryRoom({ config }: { config: Exhibition }) {
+  const items = orderedItems(config);
   const [list, setList] = useState(false);
   const [page, setPage] = useState(0);
   const [stop, setStop] = useState<string | null>(null);
@@ -89,10 +85,10 @@ export default function MemoryRoom() {
 
   return <main className={styles.room}>
     <Link href="/">Exhibit gallery</Link>
-    <h1>{memoryRoom.title}</h1>
+    <h1>{config.title}</h1>
     <section aria-label="Memory Room">
       {!list && <div className={styles.stage}><SceneBoundary>
-        <Scene stop={stop} reduced={reduced} select={open} />
+        <Scene config={config} stop={stop} reduced={reduced} select={open} />
       </SceneBoundary></div>}
       <nav aria-label="Memories">
         {items.map((item) => <button key={item.id} onClick={() => open(item.id)}>{item.title}</button>)}
@@ -100,22 +96,24 @@ export default function MemoryRoom() {
       </nav>
       {list && <ol>{items.map(({ id, title, content }) => <li key={id}>
         <h2>{title}</h2>
-        {content.type === "plaque" && <p>{content.body}</p>}
-        {content.type === "frame" && "photo" in content && <p>{content.photo?.alt} {content.story}</p>}
-        {content.type === "photo-album" && content.pages.map((page) => <p key={page.id}>{page.caption} · {page.alt}</p>)}
+        {content.type === "plaque" && <assets.plaque.Inspect content={content} />}
+        {content.type === "frame" && "photo" in content && <assets.frame.Inspect content={content} />}
+        {content.type === "photo-album" && <AlbumDetails content={content} />}
         <button onClick={() => open(id)}>Open {title}</button>
       </li>)}</ol>}
     </section>
-    <footer>Photographs from the Library of Congress, FSA/OWI Collection</footer>
+    {items.some(({ content }) => content.type === "photo-album" && content.pages.some((page) =>
+      photographs.some((photo) => photo.id === page.id))) &&
+      <footer>Photographs from the Library of Congress, FSA/OWI Collection</footer>}
     <dialog className={styles.reader} ref={dialog} aria-labelledby="memory-title" onClose={() => setStop(null)}>
       <header><h2 id="memory-title">{selected?.title ?? "Memory"}</h2>
         <button onClick={() => dialog.current?.close()}>Close</button>
       </header>
       {image && <figure key={image.id} data-zoom={zoom}>
         <Print id={image.id} alt={image.alt ?? ""} />
-        <figcaption aria-live="polite">{photo?.caption} · {photo?.credit}</figcaption>
+        <figcaption aria-live="polite">{content?.type === "frame" ? content.story : pages[page]?.caption}{photo && " · " + photo.credit}</figcaption>
       </figure>}
-      {content?.type === "plaque" && <><p>{content.body}</p><Narration text={content.body} /></>}
+      {content?.type === "plaque" && <><assets.plaque.Inspect content={content} /><Narration text={content.body} /></>}
       <nav aria-label="Photo controls">
         {pages.length > 0 && <>
           <button disabled={page === 0} onClick={() => { setZoom(false); setPage(page - 1); }}>Previous page</button>

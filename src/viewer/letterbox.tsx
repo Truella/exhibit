@@ -1,25 +1,19 @@
 "use client";
 
+import { assets } from "../assets/registry";
+
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { orderedItems, type Item } from "../domain/exhibition";
-import { letterbox } from "../templates/letterbox";
+import { type Exhibition, orderedItems, type Item } from "../domain/exhibition";
 import styles from "./letterbox.module.css";
 
 type Letter = Extract<Item["content"], { type: "envelope" }>;
 function focusLetter(node: HTMLElement | null) { node?.focus(); }
 
-const letters = orderedItems(letterbox).flatMap((item) =>
-  item.content.type === "envelope" ? [{ ...item, content: item.content }] : [],
-);
-
-function Envelope({ paper, open = false }: { paper: Letter["paper"]; open?: boolean }) {
-  return <span aria-hidden="true" className={styles.envelope} data-paper={paper ?? "ivory"} data-open={open}>
-    <span className={styles.flap} /><span className={styles.seal} />
-  </span>;
-}
-
-export default function Letterbox() {
+export default function Letterbox({ config }: { config: Exhibition }) {
+  const letters = orderedItems(config).flatMap((item) =>
+    item.content.type === "envelope" ? [{ ...item, content: item.content }] : [],
+  );
   const [selected, setSelected] = useState<string | null>(null);
   const [unfolded, setUnfolded] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -46,7 +40,7 @@ export default function Letterbox() {
   return <main className={styles.page}>
     <header className={styles.header}>
       <Link href="/">Exhibit gallery</Link>
-      <h1>{letterbox.title}</h1>
+      <h1>{config.title}</h1>
       <p>Choose a letter to open it.</p>
     </header>
     <section aria-label="Letter tabletop" className={styles.table}>
@@ -55,7 +49,7 @@ export default function Letterbox() {
       <ul className={styles.letters}>
         {letters.map((entry) => <li key={entry.id} data-slot={entry.slot}>
           <button type="button" className={styles.letterButton} onClick={(event) => open(entry.id, event.currentTarget)}>
-            <Envelope paper={(lettersById[entry.id] ?? entry.content).paper} />
+            <assets.envelope.Render paper={(lettersById[entry.id] ?? entry.content).paper} />
             <span>{entry.title}</span>
           </button>
         </li>)}
@@ -69,12 +63,12 @@ export default function Letterbox() {
       </header>
       {letter && <>
         {!unfolded && <div className={styles.reveal}>
-          <Envelope paper={letter.paper} open />
+          <assets.envelope.Render paper={letter.paper} open />
           <button type="button" onClick={() => setUnfolded(true)}>Unfold letter</button>
         </div>}
         {unfolded && <>
           <article tabIndex={-1} ref={focusLetter} aria-label="Letter text" className={styles.paper} data-paper={letter.paper ?? "ivory"} data-handwriting={letter.handwriting ?? false}>
-            {letter.body}
+            <assets.envelope.Inspect content={letter} />
           </article>
           <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>
             {editing ? "Done editing" : "Customize letter"}
