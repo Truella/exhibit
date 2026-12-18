@@ -1,0 +1,29 @@
+# Exhibit asset ledger
+
+Phase 0 review, 2026-12-18 UTC. No assets acquired, committed or approved. All paths, acquisition dates, modifications and byte counts are N/A until acquisition. This ledger covers content separately from the MIT code license.
+
+## Acquisition record
+
+Before inclusion, create a row per file, inspect the actual download and license, retain required notices, and verify both public source redistribution and reuse by creators in the builder. Reject unclear rights. Update the row after optimization. Never commit user uploads or private material.
+
+|Asset ID|Status|Repo path|Exact source URL|Author|License ID and URL or text|Attribution|Public redistribution and builder reuse|Modification rights|Acquired UTC|Changes|Bytes|
+|---|---|---|---|---|---|---|---|---|---|---|---|
+|music-chair|Candidate|N/A|[SheenChair.glb](https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/SheenChair/glTF-Binary/SheenChair.glb)|[Wayfair, Eric Chadwick](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/SheenChair/README.md)|CC0-1.0 below|None required|Yes under CC0|Yes|N/A|None|N/A|
+|family-lamp|Candidate|N/A|[Lantern.glb](https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/Lantern/glTF-Binary/Lantern.glb)|[Microsoft, sbtron and Frank Galligan](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/Lantern/README.md)|CC0-1.0 below|None required|Yes under CC0|Yes|N/A|None|N/A|
+|family-camera|Rejected|N/A|[AntiqueCamera.glb](https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/AntiqueCamera/glTF-Binary/AntiqueCamera.glb)|[UX3D, Maximillan Kamps](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/AntiqueCamera/README.md)|CC0 plus separate logo terms|Unresolved|Logo clearance uncertain|Do not use|N/A|None|N/A|
+
+Reviewed the linked Khronos README legal sections. [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode) permits copying, modification and redistribution without attribution. No copyright conflict identified for the first two candidates. Recheck embedded materials, marks and other rights before use. Keep provenance even for CC0. Check scale, texture sizes and fit against 5 MB initial room budget. Prefer procedural substitutes if uncertain.
+
+## Planned original work and direction references
+
+These are candidate design notes only. Favor real geometry, consistent metre scale, matte finishes and soft directional shadows. Use the chair fabric and lantern metal as material studies only. Owner review pending.
+
+|IDs / room|Approach and reference|
+|---|---|
+|gallery-shell, bench, frame, plaque|White cube gallery, chalk walls, track spots and oak bench. Procedural walls, circular segments, ceiling, floor, lights, mats and reusable frames with DOM stories. Three original works to be authored.|
+|music-shell, record, station|Walnut listening nook with amber side light. Procedural rug, shelf, table, chair, posters, sleeve, disc, label and separate platter and arm. Original cover and authorized original recording only.|
+|letter-desk, envelope|Ivory stationery and wax seal against dark wood. CSS or mesh desk, flowers, paper, flap and fold. Original fictional letters, readable system fonts. No font files.|
+|family-shell, album|Warm Thanksgiving living room with picture wall, sofa, side table and lamp. Procedural furniture and book cover, DOM pages, consent-cleared photos and narration with transcripts only.|
+|shared-surfaces, light|Procedural oak, plaster, concrete and marble presets. Use authored lights first. No HDRI selected. Poly Haven texture and license checks blocked by proxy 403. Defer external maps until terms verified.|
+
+Reject commercial tracks, marketplace previews, game-only redistribution terms and unknown sources. No hotlinks, purchases, generated artwork or unapproved downloads. Each original work also needs author and rights recorded before inclusion.
