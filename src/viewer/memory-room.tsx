@@ -1,5 +1,6 @@
 "use client";
 
+import { isUploadedMedia } from "./media-context";
 import { useContext } from "react";
 import { EmbeddedViewer } from "./embedded";
 import { assets } from "../assets/registry";
@@ -135,7 +136,7 @@ function PlaqueAudio({ id, transcript }: { id: string; transcript?: string }) {
   const url = useLocalMedia(id);
   return <>
     {url ? <audio controls preload="none" src={url} aria-label="Plaque narration" /> :
-      <p role="status">{url === undefined && id.startsWith("local-") ? "Loading narration…" : "Narration unavailable."}</p>}
+      <p role="status">{url === undefined && isUploadedMedia(id) ? "Loading narration…" : "Narration unavailable."}</p>}
     {transcript && <p>{transcript}</p>}
   </>;
 }

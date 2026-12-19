@@ -1,5 +1,6 @@
 "use client";
 
+import { isUploadedMedia } from "../viewer/media-context";
 import { meshes } from "../assets/meshes";
 import { Box } from "../assets/record-player";
 import { presets, templates, type Exhibition } from "../domain/exhibition";
@@ -48,7 +49,7 @@ export default function ListeningScene({ config, stop, active, playing, reduced,
       if (item.content.type !== "record") return null;
       const track = getTrack(item.content.cover.id);
       return <meshes.record key={item.id} position={position} hue={track?.hue ?? "#d2a368"}
-        accent={track?.accent ?? "#603828"} coverId={item.content.cover.id.startsWith("local-") ? item.content.cover.id : undefined} open={active === item.id} reduced={reduced} select={() => select(item.id)} />;
+        accent={track?.accent ?? "#603828"} coverId={isUploadedMedia(item.content.cover.id) ? item.content.cover.id : undefined} open={active === item.id} reduced={reduced} select={() => select(item.id)} />;
     })}
   </SceneStage>;
 }

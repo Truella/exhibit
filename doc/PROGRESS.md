@@ -106,3 +106,11 @@ Started from the merged Studio on main at 7b0850a after the owner authorized Pha
 Cloud persistence, deployable migrations and routes, sign-in and public links remain pending authorized sandbox setup. See [AWS evidence](AWS_COMPLIANCE.md) and the [sandbox handoff](PHASE_5_SANDBOX.md).
 
 At this checkpoint lint, strict type checking, production build, 18 unit tests and six Studio browser tests passed. Studio tests covered desktop Chromium and Pixel 7 emulation. AWS end-to-end, cross-account isolation and publishing checks await a live preview sandbox.
+
+## Phase 5 | Cloud implementation awaiting sandbox
+
+The owner confirmed no AWS resources existed and requested the code now and a setup list for later. Implemented the Gen 3 configuration and migration, creator session UI and private Studio mode, draft CRUD with expected-version saves, private versioned S3 uploads, transactional revision switching, public/unlisted visitor URLs, and unpublish and delete. Added a report of storage cleanup candidates for operator review. Cloud features are selectable with the preview configuration and do not fall back to browser storage upon cloud errors. Existing local Studio remains usable on Vercel without AWS configuration.
+
+Validated the migration in an embedded PostgreSQL engine with seeded owner identities and a test auth.uid(). Verified grants, owner filtering and denial of anonymous drafts/media and authenticated revision reads. This verifies SQL behavior with the test auth function. Gen 3 auth schema, cloud grants, private S3 CORS and real publication still need preview acceptance.
+
+Latest verification: lint, strict TypeScript, 18 unit tests, production build and 28 browser tests passed on desktop and Pixel 7 emulation. The browser suite tests local behavior and checks that cloud routes fail closed without a backend. Confirmed the Gen 3 adapter packaged the dynamic creator and visitor routes locally. An initial direct binary name was not available and the documented npx package invocation passed. AWS preview access and live acceptance are pending.

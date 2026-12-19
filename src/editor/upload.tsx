@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { MediaScope } from "../viewer/media-context";
+import { uploadCloudMedia } from "../services/cloud-client";
 import { browserMedia, type MediaKind } from "../services/local-media";
 
 export function Upload({ label, kind, onComplete }: { label: string; kind: MediaKind; onComplete: (id: string) => void }) {
+  const scope = useContext(MediaScope);
   const [file, setFile] = useState<File>();
   const [progress, setProgress] = useState<number>();
   const [status, setStatus] = useState("");
@@ -18,10 +21,12 @@ export function Upload({ label, kind, onComplete }: { label: string; kind: Media
     operation.current = controller;
     setStatus("");
     try {
-      const id = await browserMedia.put(file, kind, controller.signal, setProgress);
+      const id = scope?.draft
+        ? await uploadCloudMedia(scope.draft, file, kind, controller.signal, setProgress)
+        : await browserMedia.put(file, kind, controller.signal, setProgress);
       if (!controller.signal.aborted) {
         complete.current(id);
-        setStatus("Media saved in this browser.");
+        setStatus(scope?.draft ? "Media saved to this draft." : "Media saved in this browser.");
       }
     } catch (error) {
       setStatus(controller.signal.aborted ? "Upload cancelled." : error instanceof Error ? error.message : "Could not save media. Try again.");
