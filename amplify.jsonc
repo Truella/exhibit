@@ -1,0 +1,14 @@
+{
+  "name": "exhibit",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx --yes @aws-amplifygen3/adapter-nextjs@1.1.0",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Exhibit",
+      "emailAndPassword": { "enabled": true, "requireEmailVerification": true }
+    }
+  }
+}
