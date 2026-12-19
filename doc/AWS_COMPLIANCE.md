@@ -90,3 +90,11 @@ Verified the local aws-amplify skill file is present and skills-lock.json record
 ## Phase 4 | Creator Studio
 
 Phase 4 uses browser local storage for draft configuration and IndexedDB for uploaded media. It performs no Amplify API calls or AWS provisioning. The existing Amplify skill installation and earlier hosting checks remain documented above. Authentication, cloud storage, access controls and publishing belong to the subsequent AWS phase.
+
+## Phase 5 | Gen 3 interface checkpoint
+
+Verified PR #7 was merged and the local Amplify skill and its reference files were available. Applied the SDK server and auth guidance to separate session identity from creator input. Applied the grants and RLS guidance to the owner and anonymous contracts, and the S3 integration guidance to specify private versioned objects and direct-to-S3 upload tickets because supported files can exceed Hosting's 6 MB request limit. The shared validators and copy manifest check run locally. They do not verify AWS grants, URLs, storage or publication.
+
+No AWS CLI was found on PATH, and the environment showed no AWS or Amplify configuration variables or nonempty AWS profile files in the checked locations. Sandbox account, region, role, bucket and budget are unconfirmed. No cloud privilege checks, migrations, deployments, resource creation or charges were observed. See the [sandbox handoff](PHASE_5_SANDBOX.md) for the exact setup and acceptance steps.
+
+The official Amplify and S3 pricing pages each returned HTTP 200 during Phase 5. The current Amplify page lists Basic at $0 per month, up to 25 apps with two environments each, up to two backends, 400 GB-hours of Hosting memory and 100 BCU-hours of compute per backend. S3 rates are regional and separate. Without the sandbox region, plan usage and an approved budget, this is a rates reference and cannot verify account eligibility or forecast an actual bill. [Amplify pricing](https://aws.amazon.com/amplify/pricing/) · [S3 pricing](https://aws.amazon.com/s3/pricing/)

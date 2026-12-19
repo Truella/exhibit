@@ -98,3 +98,11 @@ Started after owner approval from the merged Phase 3 tree, based on main at 9d18
 - Browser data stays in the current profile. There is no shared creator access or publishing in this phase. Frame scale is the available per-object size control. Editing history uses explicit save and appearance reset. Local file size checks enforce 10 MB for images and 15 MB for audio. Audio decode remains browser dependent.
 
 Verification: lint, strict type checking, production build, 14 unit tests and 26 Playwright Chromium tests passed. The first template-switch browser run timed out while locating the select. Targeted the combobox by role and reran the full suite. A concurrent build hit Next's build lock and the sequential build passed. Reviewed desktop and Pixel 7 emulation captures. Browser tests verified invalid file rejection, image preview and reload, forbidden placement, unplaced objects, letter editing, and imported plaque audio playback and cleanup. Physical-device review remains open. Phase 4 is ready for owner review.
+
+## Phase 5 | Interface checkpoint
+
+Started from the merged Studio on main at 7b0850a after the owner authorized Phase 5. The build plan requires a configured, budget-approved AWS sandbox before cloud implementation. Implemented Gen 3-facing interfaces and validation for creator identity, optimistic draft mutations, staged media, published snapshots and version-checked publication. Shared the file limits and header validation with the local Studio, and added finalized media manifest checks and tests. The Studio still uses its existing browser-local adapter.
+
+Cloud persistence, deployable migrations and routes, sign-in and public links remain pending authorized sandbox setup. See [AWS evidence](AWS_COMPLIANCE.md) and the [sandbox handoff](PHASE_5_SANDBOX.md).
+
+At this checkpoint lint, strict type checking, production build, 18 unit tests and six Studio browser tests passed. Studio tests covered desktop Chromium and Pixel 7 emulation. AWS end-to-end, cross-account isolation and publishing checks await a live preview sandbox.

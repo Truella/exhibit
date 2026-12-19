@@ -1,4 +1,6 @@
-export type MediaKind = "image" | "audio";
+import { matchesMediaHeader, mediaMaxBytes, uploadMetadataSchema, type MediaKind } from "../domain/media-policy";
+
+export type { MediaKind } from "../domain/media-policy";
 export interface UploadAdapter {
   put(file: File, kind: MediaKind, signal: AbortSignal, progress: (percent: number) => void): Promise<string>;
   get(id: string): Promise<Blob | undefined>;
@@ -29,21 +31,19 @@ async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectSt
 }
 
 export async function validateMedia(file: File, kind: MediaKind) {
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
+  if (!file.size || file.size > mediaMaxBytes[kind]) {
+    throw new Error(kind === "image" ? "Choose an image up to 10 MB." : "Choose an audio file up to 15 MB.");
+  }
+
+  const metadata = uploadMetadataSchema.safeParse({ kind, contentType: file.type, bytes: file.size });
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (!metadata.success || !matchesMediaHeader(metadata.data.contentType, header)) {
+    throw new Error(kind === "image" ? "Choose a JPEG, PNG or WebP image." : "Choose an MP3 or Ogg audio file.");
+  }
+
   if (kind === "image") {
-    if (!file.size || file.size > 10 * 1024 ** 2) throw new Error("Choose an image up to 10 MB.");
-    const valid = (file.type === "image/jpeg" && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) ||
-      (file.type === "image/png" && bytes[0] === 137 && ascii(1, 4) === "PNG") ||
-      (file.type === "image/webp" && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP");
-    if (!valid) throw new Error("Choose a JPEG, PNG or WebP image.");
     try { const bitmap = await createImageBitmap(file); bitmap.close(); }
     catch { throw new Error("The image could not be decoded."); }
-  } else {
-    if (!file.size || file.size > 15 * 1024 ** 2) throw new Error("Choose an audio file up to 15 MB.");
-    const valid = (file.type === "audio/ogg" && ascii(0, 4) === "OggS") ||
-      (file.type === "audio/mpeg" && (ascii(0, 3) === "ID3" || (bytes[0] === 255 && (bytes[1] & 224) === 224)));
-    if (!valid) throw new Error("Choose an MP3 or Ogg audio file.");
   }
 }
 
