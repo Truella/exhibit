@@ -1,5 +1,6 @@
 "use client";
 
+import { isUploadedMedia } from "./media-context";
 import { useLocalMedia } from "./media-url";
 import { Print } from "./print";
 import { useContext } from "react";
@@ -127,7 +128,7 @@ export default function ListeningRoom({ config }: { config: Exhibition }) {
         </ul>
         {selected?.content.type === "record" && <div className="border-t border-[#c9b49c] pt-3">
           <h3 className="font-serif text-xl">{selected.title}</h3>
-          {selected.content.cover.id.startsWith("local-") && <Print key={selected.content.cover.id} id={selected.content.cover.id} alt={selected.content.cover.alt ?? ""} />}
+          {isUploadedMedia(selected.content.cover.id) && <Print key={selected.content.cover.id} id={selected.content.cover.id} alt={selected.content.cover.alt ?? ""} />}
           <p className="my-2 text-sm leading-relaxed"><assets.record.Inspect content={selected.content} /></p>
           <div className="flex flex-wrap gap-2">
             <button disabled={pending} onClick={() => playing ? controller.stop() : void play()}>{playing ? "Pause" : "Play"}</button>

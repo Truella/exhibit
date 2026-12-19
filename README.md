@@ -73,3 +73,7 @@ The [Phase 3 manifest](doc/phase-3/README.md) links to rendered desktop and mobi
 Open `/studio` to create a browser-local draft from any of the four templates. Choose sample content or empty slots, edit objects in Content, and use Template, Appearance and Experience to set up the exhibition. Visitor preview opens the same scene and interactions with the editing controls hidden.
 
 Draft settings use local storage and imported JPEG, PNG, WebP, MP3 and Ogg files use IndexedDB. Use the same browser profile to reopen a draft. Clearing site data removes drafts and imported media. The studio saves the creator's rights acknowledgement with the draft.
+
+## AWS preview
+
+Phase 5 adds a cloud mode for the Creator Studio. With the Gen 3 preview configured, creators sign in, save private drafts and publish a visitor link. For account, bucket, cost and deployment setup see the [AWS preview guide](doc/PHASE_5_SANDBOX.md). A host without Amplify configuration continues to open the browser-local studio.

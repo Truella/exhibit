@@ -1,3 +1,4 @@
+import { isUploadedMedia } from "../viewer/media-context";
 import { useState } from "react";
 import type { Item } from "../domain/exhibition";
 import { Print } from "../viewer/print";
@@ -12,7 +13,7 @@ function TextField({ label, value, set, max = 10_000 }: { label: string; value: 
 
 function AudioPreview({ id }: { id?: string }) {
   const url = useLocalMedia(id);
-  if (!id?.startsWith("local-")) return null;
+  if (!id || !isUploadedMedia(id)) return null;
   return url ? <audio controls preload="none" src={url} aria-label="Uploaded audio preview" /> :
     <p>{url === null ? "Audio unavailable." : "Loading audio…"}</p>;
 }
@@ -44,7 +45,7 @@ export function ContentFields({ item, items, update }: { item: Item; items: Item
     <TextField label="Track notes" value={content.story ?? ""} set={(story) => update({ ...content, story: story || undefined })} />
     <Upload label="Record sleeve image" kind="image" onComplete={(id) => update({ ...content, cover: { ...content.cover, id } })} />
     <TextField label="Sleeve alt text" max={500} value={content.cover.alt ?? ""} set={(alt) => update({ ...content, cover: { ...content.cover, alt } })} />
-    {content.cover.id.startsWith("local-") && <Print key={content.cover.id} id={content.cover.id} alt={content.cover.alt ?? ""} />}
+    {isUploadedMedia(content.cover.id) && <Print key={content.cover.id} id={content.cover.id} alt={content.cover.alt ?? ""} />}
     <AudioFields content={content} update={update} />
   </>;
   if (content.type === "turntable") return <fieldset><legend>Playable records</legend>
