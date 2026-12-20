@@ -114,3 +114,11 @@ The owner confirmed no AWS resources existed and requested the code now and a se
 Validated the migration in an embedded PostgreSQL engine with seeded owner identities and a test auth.uid(). Verified grants, owner filtering and denial of anonymous drafts/media and authenticated revision reads. This verifies SQL behavior with the test auth function. Gen 3 auth schema, cloud grants, private S3 CORS and real publication still need preview acceptance.
 
 Latest verification: lint, strict TypeScript, 18 unit tests, production build and 28 browser tests passed on desktop and Pixel 7 emulation. The browser suite tests local behavior and checks that cloud routes fail closed without a backend. Confirmed the Gen 3 adapter packaged the dynamic creator and visitor routes locally. An initial direct binary name was not available and the documented npx package invocation passed. AWS preview access and live acceptance are pending.
+
+## Phase 5 | Studio recovery before sandbox acceptance
+
+Based on the merged Phase 5 implementation at `79b9905`. Cloud Studio now pauses autosave when the server reports a draft version conflict. The creator can confirm a reload to discard unsaved edits. A failed reload preserves the edits, and a successful reload uses the current saved version for later edits. Upload controls keep the file available for retry after failure and clear it after success so a second click cannot upload the same file again.
+
+Client regression tests exercise the conflict with mocked HTTP responses and the upload retry with a mocked media adapter. Lint, strict TypeScript and all 20 unit and component tests passed. The first typecheck caught unsupported test locator options and stale duplicate Next development types. Fixed the locators and moved the stale generated types to a temporary directory before rerunning. No assets were added.
+
+Next task is live Phase 5 acceptance in the authorized AWS preview sandbox. See the [sandbox handoff](PHASE_5_SANDBOX.md) and [AWS compliance record](AWS_COMPLIANCE.md).

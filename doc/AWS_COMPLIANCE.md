@@ -106,3 +106,7 @@ After the owner requested code while deferring account setup, used the toolkit's
 Direct dependencies added are the official Gen 3 auth and database connectors and AWS SDK S3 packages (Apache-2.0), plus pg and its type declarations (MIT). The owner will configure a preview later. Cloud billing, credentials, email, RLS behavior under the real Gen 3 Data API, and S3 policies remain pending. [Setup and acceptance steps](PHASE_5_SANDBOX.md)
 
 Ran the pinned Next adapter via `npx --yes @aws-amplifygen3/adapter-nextjs@1.1.0`. It built Next.js, copied 43 static assets, validated the compute bundle and produced the Hosting manifest locally. This step required no AWS credentials. No cloud deployment was performed.
+
+## Phase 5 | Local Studio recovery follow-up
+
+Updated the Studio's handling of version conflicts and upload feedback. Conflict tests use mocked HTTP responses. Upload retry tests use a mocked media adapter. This work exercised the client and left live AWS acceptance pending. Verify the official Amplify skill in the environment used for sandbox setup and record the actual preview results against the [acceptance checklist](PHASE_5_SANDBOX.md).

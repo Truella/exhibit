@@ -6,16 +6,21 @@ import type { MediaKind } from "../domain/media-policy";
 import { validateMedia } from "./local-media";
 import { publishedSnapshotSchema, savedDraftSchema, type UploadTicket } from "./cloud-contracts";
 
+export class CloudRequestError extends Error {
+  constructor(public readonly status: number, message: string) { super(message); }
+}
+
 export async function cloudRequest(path: string, method = "GET", body?: unknown, signal?: AbortSignal) {
   const response = await fetch("/api/cloud/" + path, {
     method, cache: "no-store", signal,
     ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-  const result: unknown = await response.json();
   if (!response.ok) {
+    const result: unknown = await response.json().catch(() => null);
     const error = z.object({ error: z.string() }).safeParse(result);
-    throw new Error(error.success ? error.data.error : "Cloud request failed.");
+    throw new CloudRequestError(response.status, error.success ? error.data.error : "Cloud request failed.");
   }
+  const result: unknown = await response.json();
   return result;
 }
 

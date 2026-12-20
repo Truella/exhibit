@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { exhibitionSchema, orderedItems, templates, type Exhibition, type Item } from "../domain/exhibition";
 import { useRouter } from "next/navigation";
 import type { z } from "zod";
-import { cloudDrafts } from "../services/cloud-client";
+import { CloudRequestError, cloudDrafts } from "../services/cloud-client";
 import type { savedDraftSchema } from "../services/cloud-contracts";
 import { MediaScope } from "../viewer/media-context";
 import { PublicationControls } from "./publication-controls";
@@ -32,8 +32,7 @@ export default function Studio({ id, cloud = false }: { id: string; cloud?: bool
         .then((value) => {
           if (!active) return;
           setRemote(value);
-          setDraft({ id: value.id, config: value.config, description: value.description,
-            rights: value.rights, unplaced: value.unplaced, updated: value.updated });
+          setDraft(value);
         })
         .catch((error: Error) => { if (active) setLoadError(error.message); });
       return () => { active = false; };
@@ -57,6 +56,8 @@ function Editor({ initial, initialRemote }: { initial: Draft; initialRemote?: Cl
   const router = useRouter();
   const [remote, setRemote] = useState(initialRemote);
   const [saving, setSaving] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [conflict, setConflict] = useState("");
   const inFlight = useRef(false);
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -66,7 +67,7 @@ function Editor({ initial, initialRemote }: { initial: Draft; initialRemote?: Cl
   const [preview, setPreview] = useState(false);
   const dirty = draft !== saved;
   const save = useCallback(async () => {
-    if (inFlight.current) return;
+    if (inFlight.current || conflict) return;
     inFlight.current = true;
     setSaving(true);
     try {
@@ -75,19 +76,43 @@ function Editor({ initial, initialRemote }: { initial: Draft; initialRemote?: Cl
       setSaved(draft);
       setError("");
     } catch (failure) {
-      setError(remote && failure instanceof Error ? failure.message : "Could not save. Check required fields and browser storage, then retry.");
+      if (remote && failure instanceof CloudRequestError && failure.status === 409) {
+        setConflict(failure.message);
+      } else {
+        setError(remote && failure instanceof Error ? failure.message : "Could not save. Check required fields and browser storage, then retry.");
+      }
     } finally {
       inFlight.current = false;
       setSaving(false);
     }
-  }, [draft, remote]);
+  }, [conflict, draft, remote]);
   useEffect(() => {
     if (!dirty) return;
-    const timeout = !saving && !error ? window.setTimeout(() => void save(), 650) : undefined;
+    const timeout = !saving && !reloading && !error && !conflict ? window.setTimeout(() => void save(), 650) : undefined;
     function warn(event: BeforeUnloadEvent) { event.preventDefault(); }
     window.addEventListener("beforeunload", warn);
     return () => { window.clearTimeout(timeout); window.removeEventListener("beforeunload", warn); };
-  }, [dirty, save, saving, error]);
+  }, [conflict, dirty, error, reloading, save, saving]);
+
+  async function reloadSavedDraft() {
+    if (inFlight.current || !window.confirm("Reload the saved draft and discard your unsaved edits?")) return;
+    inFlight.current = true;
+    setReloading(true);
+    setError("");
+    try {
+      const latest = await cloudDrafts.load(draft.id);
+      setRemote(latest);
+      setDraft(latest);
+      setSaved(latest);
+      select(latest.config.order[0]);
+      setConflict("");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not reload the saved draft. Try again.");
+    } finally {
+      inFlight.current = false;
+      setReloading(false);
+    }
+  }
   const { config } = draft;
   const items = orderedItems(config);
   const selected = items.find((item) => item.id === selectedId);
@@ -111,16 +136,18 @@ function Editor({ initial, initialRemote }: { initial: Draft; initialRemote?: Cl
     }}>Your drafts</Link>
       <h1>{config.title || "Untitled draft"}</h1>
       <div className={styles.actions}>
-        <button disabled={!dirty || saving} onClick={() => void save()}>{error ? "Retry save" : "Save draft"}</button>
-        <button aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Back to editor" : "Visitor preview"}</button>
-        <span role="status">{saving ? "Saving…" : dirty ? "Unsaved changes" : remote ? "Saved to your account" : "Saved in this browser"}</span>
+        {conflict ? <button disabled={reloading} onClick={() => void reloadSavedDraft()}>Reload saved draft</button>
+          : <button disabled={!dirty || saving} onClick={() => void save()}>{error ? "Retry save" : "Save draft"}</button>}
+        <button disabled={reloading} aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Back to editor" : "Visitor preview"}</button>
+        <span role="status">{reloading ? "Reloading…" : saving ? "Saving…" : dirty ? "Unsaved changes" : remote ? "Saved to your account" : "Saved in this browser"}</span>
       </div>
+      {conflict && <p role="alert">{conflict}</p>}
       {error && <p role="alert">{error}</p>}
       {remote && !preview && <PublicationControls draft={remote} disabled={dirty || saving}
         onChange={(publication) => setRemote((latest) => latest && { ...latest, publication })} onDelete={() => router.push("/studio")} />}
       {!valid.success && <p role="alert">Complete the required fields. The preview shows the last saved draft.</p>}
     </header>
-    <div className={preview ? "" : styles.workspace}>
+    <div className={preview ? "" : styles.workspace} inert={reloading}>
       <section className={preview ? "" : styles.preview} aria-label="Exhibition preview">
         {draft.description && <p className="px-4 pt-2">{draft.description}</p>}
         {!previewConfig.items.length && <p className="px-4 pt-2">This exhibition has no objects yet.</p>}
