@@ -1,15 +1,6 @@
-import { z } from "zod";
-import { exhibitionSchema } from "../domain/exhibition";
+import { draftSchema, type Draft } from "../domain/draft";
 
-const draftSchema = z.strictObject({
-  id: z.uuid(),
-  description: z.string().max(500),
-  updated: z.string(),
-  config: exhibitionSchema,
-  unplaced: z.array(exhibitionSchema.shape.items.element),
-  rights: z.boolean(),
-});
-export type Draft = z.infer<typeof draftSchema>;
+export type { Draft } from "../domain/draft";
 const prefix = "exhibit.draft.v1.";
 
 export function localDrafts(storage: Storage) {

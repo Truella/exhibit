@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { exhibitionSchema, orderedItems, templates, type Exhibition, type Item } from "../domain/exhibition";
+import { useRouter } from "next/navigation";
+import type { z } from "zod";
+import { cloudDrafts } from "../services/cloud-client";
+import type { savedDraftSchema } from "../services/cloud-contracts";
+import { MediaScope } from "../viewer/media-context";
+import { PublicationControls } from "./publication-controls";
 import { localDrafts, type Draft } from "../services/local-drafts";
 import { SceneRuntime } from "../viewer/runtime";
 import { ContentFields } from "./content-fields";
@@ -13,10 +19,25 @@ import styles from "./studio.module.css";
 const panels = ["Content", "Template", "Appearance", "Experience"] as const;
 type Panel = typeof panels[number];
 
-export default function Studio({ id }: { id: string }) {
+type CloudDraft = z.infer<typeof savedDraftSchema>;
+
+export default function Studio({ id, cloud = false }: { id: string; cloud?: boolean }) {
   const [draft, setDraft] = useState<Draft>();
+  const [remote, setRemote] = useState<CloudDraft>();
   const [loadError, setLoadError] = useState("");
   useEffect(() => {
+    if (cloud) {
+      let active = true;
+      void cloudDrafts.load(id)
+        .then((value) => {
+          if (!active) return;
+          setRemote(value);
+          setDraft({ id: value.id, config: value.config, description: value.description,
+            rights: value.rights, unplaced: value.unplaced, updated: value.updated });
+        })
+        .catch((error: Error) => { if (active) setLoadError(error.message); });
+      return () => { active = false; };
+    }
     queueMicrotask(() => {
       try {
         const loaded = localDrafts(localStorage).load(id);
@@ -24,13 +45,19 @@ export default function Studio({ id }: { id: string }) {
         else setLoadError("This draft could not be found in this browser.");
       } catch { setLoadError("This draft could not be loaded."); }
     });
-  }, [id]);
+  }, [id, cloud]);
   if (!draft) return <main className={styles.page}><Link href="/studio">Your drafts</Link>
     <p role={loadError ? "alert" : "status"}>{loadError || "Loading draft…"}</p></main>;
-  return <Editor key={id} initial={draft} />;
+  return <MediaScope.Provider value={cloud ? { readPath: `drafts/${id}/media`, draft: id } : null}>
+    <Editor key={id} initial={draft} initialRemote={remote} />
+  </MediaScope.Provider>;
 }
 
-function Editor({ initial }: { initial: Draft }) {
+function Editor({ initial, initialRemote }: { initial: Draft; initialRemote?: CloudDraft }) {
+  const router = useRouter();
+  const [remote, setRemote] = useState(initialRemote);
+  const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [error, setError] = useState("");
@@ -38,27 +65,37 @@ function Editor({ initial }: { initial: Draft }) {
   const [selectedId, select] = useState(initial.config.order[0]);
   const [preview, setPreview] = useState(false);
   const dirty = draft !== saved;
-  const save = useCallback(() => {
+  const save = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSaving(true);
     try {
-      localDrafts(localStorage).save({ ...draft, updated: new Date().toISOString() });
+      if (remote) setRemote(await cloudDrafts.save(draft, remote.version));
+      else localDrafts(localStorage).save({ ...draft, updated: new Date().toISOString() });
       setSaved(draft);
       setError("");
-    } catch { setError("Could not save. Check required fields and browser storage, then retry."); }
-  }, [draft]);
+    } catch (failure) {
+      setError(remote && failure instanceof Error ? failure.message : "Could not save. Check required fields and browser storage, then retry.");
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
+  }, [draft, remote]);
   useEffect(() => {
     if (!dirty) return;
-    const timeout = window.setTimeout(save, 650);
+    const timeout = !saving && !error ? window.setTimeout(() => void save(), 650) : undefined;
     function warn(event: BeforeUnloadEvent) { event.preventDefault(); }
     window.addEventListener("beforeunload", warn);
     return () => { window.clearTimeout(timeout); window.removeEventListener("beforeunload", warn); };
-  }, [dirty, save]);
+  }, [dirty, save, saving, error]);
   const { config } = draft;
   const items = orderedItems(config);
   const selected = items.find((item) => item.id === selectedId);
   const valid = exhibitionSchema.safeParse(config);
   const previewConfig = valid.success ? config : saved.config;
-  function updateConfig(config: Exhibition) { setDraft({ ...draft, config }); }
+  function updateConfig(config: Exhibition) { setError(""); setDraft({ ...draft, config }); }
   function replace(item: Item, resetRights = false) {
+    setError("");
     setDraft({ ...draft, rights: resetRights ? false : draft.rights,
       config: withItems(config, items.map((entry) => entry.id === item.id ? item : entry)) });
   }
@@ -74,11 +111,13 @@ function Editor({ initial }: { initial: Draft }) {
     }}>Your drafts</Link>
       <h1>{config.title || "Untitled draft"}</h1>
       <div className={styles.actions}>
-        <button disabled={!dirty} onClick={save}>{error ? "Retry save" : "Save draft"}</button>
+        <button disabled={!dirty || saving} onClick={() => void save()}>{error ? "Retry save" : "Save draft"}</button>
         <button aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Back to editor" : "Visitor preview"}</button>
-        <span role="status">{dirty ? "Unsaved changes" : "Saved in this browser"}</span>
+        <span role="status">{saving ? "Saving…" : dirty ? "Unsaved changes" : remote ? "Saved to your account" : "Saved in this browser"}</span>
       </div>
       {error && <p role="alert">{error}</p>}
+      {remote && !preview && <PublicationControls draft={remote} disabled={dirty || saving}
+        onChange={(publication) => setRemote((latest) => latest && { ...latest, publication })} onDelete={() => router.push("/studio")} />}
       {!valid.success && <p role="alert">Complete the required fields. The preview shows the last saved draft.</p>}
     </header>
     <div className={preview ? "" : styles.workspace}>

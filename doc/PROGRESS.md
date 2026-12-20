@@ -98,3 +98,19 @@ Started after owner approval from the merged Phase 3 tree, based on main at 9d18
 - Browser data stays in the current profile. There is no shared creator access or publishing in this phase. Frame scale is the available per-object size control. Editing history uses explicit save and appearance reset. Local file size checks enforce 10 MB for images and 15 MB for audio. Audio decode remains browser dependent.
 
 Verification: lint, strict type checking, production build, 14 unit tests and 26 Playwright Chromium tests passed. The first template-switch browser run timed out while locating the select. Targeted the combobox by role and reran the full suite. A concurrent build hit Next's build lock and the sequential build passed. Reviewed desktop and Pixel 7 emulation captures. Browser tests verified invalid file rejection, image preview and reload, forbidden placement, unplaced objects, letter editing, and imported plaque audio playback and cleanup. Physical-device review remains open. Phase 4 is ready for owner review.
+
+## Phase 5 | Interface checkpoint
+
+Started from the merged Studio on main at 7b0850a after the owner authorized Phase 5. The build plan requires a configured, budget-approved AWS sandbox before cloud implementation. Implemented Gen 3-facing interfaces and validation for creator identity, optimistic draft mutations, staged media, published snapshots and version-checked publication. Shared the file limits and header validation with the local Studio, and added finalized media manifest checks and tests. The Studio still uses its existing browser-local adapter.
+
+Cloud persistence, deployable migrations and routes, sign-in and public links remain pending authorized sandbox setup. See [AWS evidence](AWS_COMPLIANCE.md) and the [sandbox handoff](PHASE_5_SANDBOX.md).
+
+At this checkpoint lint, strict type checking, production build, 18 unit tests and six Studio browser tests passed. Studio tests covered desktop Chromium and Pixel 7 emulation. AWS end-to-end, cross-account isolation and publishing checks await a live preview sandbox.
+
+## Phase 5 | Cloud implementation awaiting sandbox
+
+The owner confirmed no AWS resources existed and requested the code now and a setup list for later. Implemented the Gen 3 configuration and migration, creator session UI and private Studio mode, draft CRUD with expected-version saves, private versioned S3 uploads, transactional revision switching, public/unlisted visitor URLs, and unpublish and delete. Added a report of storage cleanup candidates for operator review. Cloud features are selectable with the preview configuration and do not fall back to browser storage upon cloud errors. Existing local Studio remains usable on Vercel without AWS configuration.
+
+Validated the migration in an embedded PostgreSQL engine with seeded owner identities and a test auth.uid(). Verified grants, owner filtering and denial of anonymous drafts/media and authenticated revision reads. This verifies SQL behavior with the test auth function. Gen 3 auth schema, cloud grants, private S3 CORS and real publication still need preview acceptance.
+
+Latest verification: lint, strict TypeScript, 18 unit tests, production build and 28 browser tests passed on desktop and Pixel 7 emulation. The browser suite tests local behavior and checks that cloud routes fail closed without a backend. Confirmed the Gen 3 adapter packaged the dynamic creator and visitor routes locally. An initial direct binary name was not available and the documented npx package invocation passed. AWS preview access and live acceptance are pending.
